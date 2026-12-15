@@ -17,7 +17,7 @@ const trackCards: { id: TrackId; title: string; english: string; summary: string
 export function SiteOverview({ onOpenTrack, onOpenModule }: { onOpenTrack: (track: TrackId) => void; onOpenModule: (id: ModuleId) => void }) {
   return (
     <div className="site-home">
-      <section className="hero site-hero site-hero--refresh" aria-labelledby="site-hero-title">
+      <section className="site-hero site-hero--refresh" aria-labelledby="site-hero-title">
         <div className="site-hero-topline">
           <span><i className="site-live-dot" /> MIND LAB <b>/</b> INTERACTIVE KNOWLEDGE SYSTEM</span>
           <span className="site-hero-edition">MECHANISM FIRST · EDITION 01</span>
