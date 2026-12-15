@@ -21,6 +21,7 @@
     "vite": "^7.1.7"
   },
   "overrides": {
-    "rollup": "npm:@rollup/wasm-node@4.68.8"
+    "rollup": "npm:@rollup/wasm-node@4.68.8",
+    "esbuild": "npm:esbuild-wasm@0.28.2"
   }
 }
