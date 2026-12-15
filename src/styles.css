@@ -1,6 +1,6 @@
 /*
- * 心智实验室的全局样式表，统一 Docker、Agent 与 Kubernetes 学习页的视觉语言。
- * 文件先定义设计令牌和页面骨架，再依次组织首页、深潜页、实验室、Agent 与 Kubernetes 组件；
+ * 心智实验室的全局样式表，统一 Docker、Kubernetes、Agent、RAG、Linux、网络、MySQL、Redis 与大模型学习页的视觉语言。
+ * 文件先定义设计令牌和页面骨架，再依次组织首页、深潜页、实验室与各技术主题组件；
  * 各技术轨道通过局部类名覆盖强调色和交互状态，媒体查询集中在各主题区块之后按断点补充适配。
  */
 /* 全局基础：设计令牌、盒模型、排版重置、可访问焦点状态与基础交互样式。 */
@@ -1899,7 +1899,169 @@ body.is-resizing-sidebar { cursor: col-resize; user-select: none; }
 .network-lab-footer > div button { display: flex; align-items: center; gap: 5px; padding: 7px 8px; color: #617a86; border: 1px solid #cbd8dd; border-radius: 5px; background: #fffefa; cursor: pointer; font-size: 8px; }
 .network-lab-footer button:disabled { opacity: .4; cursor: not-allowed; }
 
-/* 六主题响应式：主题卡片、实验室和架构图在平板与手机上逐级合并，避免横向溢出。 */
+/* MySQL 与 Redis：同一套教学骨架，使用不同强调色区分查询存储与内存生命周期。 */
+.mysql-hero { background: radial-gradient(circle at 82% 22%, rgba(166, 104, 62, .14), transparent 36%), linear-gradient(135deg, #f8f6f1 0%, #f3eee5 100%); }
+.mysql-hero h1 em { color: #8e593a; }
+.mysql-hero .hero-kicker span { color: #8e593a; border-color: #d8bd9e; }
+.mysql-architecture-canvas, .redis-architecture-canvas { display: grid; gap: 10px; padding: 28px; background-color: #f7f6f2; background-image: radial-gradient(#ddd8cd .65px, transparent .65px); background-size: 16px 16px; }
+.mysql-arch-layer, .redis-arch-layer { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(180px, .8fr); gap: 10px; align-items: center; padding: 10px; border: 1px solid #d8d0c2; border-radius: 9px; background: #fffefa; transition: 200ms ease; }
+.mysql-arch-layer > span, .redis-arch-layer > span { display: grid; min-height: 46px; place-items: center; color: #887b69; border: 1px dashed #d5cabb; border-radius: 6px; font-family: var(--mono); font-size: 8px; }
+.mysql-arch-layer > div, .redis-arch-layer > div { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 12px; color: #765a40; border: 1px solid #ddd1c2; border-radius: 7px; background: #faf6ef; }
+.mysql-arch-layer strong, .redis-arch-layer strong { font-size: 10px; }
+.mysql-arch-layer small, .redis-arch-layer small { color: #8b7c6a; font-size: 8px; line-height: 1.6; }
+.mysql-arch-layer.sql { border-color: #d4bfa4; background: #fbf4e9; }
+.mysql-arch-layer.execution { border-color: #c9d6ce; background: #f1f6f2; }
+.mysql-arch-layer.storage { border-color: #c8d1dd; background: #f0f3f8; }
+.mysql-arch-layer.logs { border-color: #d7c9d9; background: #f7f1f7; }
+.mysql-architecture-canvas.focus-query .mysql-arch-layer.sql, .mysql-architecture-canvas.focus-query .mysql-arch-layer.execution { border-color: #b88b61; box-shadow: 0 0 0 4px rgba(142, 89, 58, .08); transform: translateY(-2px); }
+.mysql-architecture-canvas.focus-storage .mysql-arch-layer.storage { border-color: #8099b6; box-shadow: 0 0 0 4px rgba(74, 104, 139, .08); transform: translateY(-2px); }
+.mysql-architecture-canvas.focus-transaction .mysql-arch-layer.execution, .mysql-architecture-canvas.focus-transaction .mysql-arch-layer.logs { border-color: #a77aa8; box-shadow: 0 0 0 4px rgba(137, 89, 136, .08); transform: translateY(-2px); }
+.mysql-query-lab .network-lab-toolbar { background: #f5eee4; }
+.mysql-query-lab .network-scenario-tabs { border-color: #dfceba; background: #eee2d3; }
+.mysql-query-lab .network-scenario-tabs button { color: #846e58; }
+.mysql-query-lab .network-scenario-tabs button.is-active { color: #825032; }
+.mysql-query-lab .network-goal-card { border-color: #dfcbb2; background: #fbf6ed; }
+.mysql-query-lab .network-goal-card > span { color: #8e593a; background: #f1e2cf; }
+.mysql-query-lab .network-goal-card strong, .mysql-query-lab .network-stage-copy h3 { color: #745033; }
+.mysql-query-lab .network-path { border-color: #e1d4c3; }
+.mysql-query-lab .network-path-node { border-color: #ddd0be; }
+.mysql-query-lab .network-path-node.is-active { color: #8e593a; border-color: #bd916a; background: #fbf1e3; box-shadow: 0 0 0 4px rgba(142, 89, 58, .08); }
+.mysql-query-lab .network-path-node.is-active > span { color: #fff; background: #a36c43; }
+.mysql-query-lab .network-stepper { border-color: #e2d6c6; }
+.mysql-query-lab .network-stepper button { color: #8b7663; }
+.mysql-query-lab .network-stepper button.is-active { background: #986441; }
+.mysql-query-lab .network-packet-card { border-color: #ddcbb5; }
+.mysql-query-lab .network-packet-head { color: #76533a; border-color: #e1d2bf; background: #f3e9da; }
+.mysql-query-lab .network-play { background: #986441; }
+.redis-hero { background: radial-gradient(circle at 82% 22%, rgba(48, 121, 120, .14), transparent 36%), linear-gradient(135deg, #f4f8f6 0%, #eaf3f1 100%); }
+.redis-hero h1 em { color: #286d6b; }
+.redis-hero .hero-kicker span { color: #286d6b; border-color: #a9ccc4; }
+.redis-architecture-canvas { background-color: #f2f7f5; background-image: radial-gradient(#cfe0db .65px, transparent .65px); }
+.redis-arch-layer { border-color: #c9dbd5; }
+.redis-arch-layer > span { color: #628179; border-color: #c2d5cf; }
+.redis-arch-layer > div { color: #38695e; border-color: #c7dbd4; background: #eff7f3; }
+.redis-arch-layer small { color: #70867e; }
+.redis-arch-layer.client { border-color: #b9d1c8; background: #eef7f2; }
+.redis-arch-layer.execution { border-color: #c2cfdc; background: #f1f4f8; }
+.redis-arch-layer.memory { border-color: #c6d8cf; background: #f1f7f2; }
+.redis-arch-layer.durability { border-color: #d8ccdc; background: #f7f1f7; }
+.redis-architecture-canvas.focus-memory .redis-arch-layer.memory { border-color: #5f9b87; box-shadow: 0 0 0 4px rgba(54, 115, 94, .08); transform: translateY(-2px); }
+.redis-architecture-canvas.focus-lifecycle .redis-arch-layer.execution, .redis-architecture-canvas.focus-lifecycle .redis-arch-layer.memory { border-color: #6e92a9; box-shadow: 0 0 0 4px rgba(67, 107, 130, .08); transform: translateY(-2px); }
+.redis-architecture-canvas.focus-availability .redis-arch-layer.durability { border-color: #9679a1; box-shadow: 0 0 0 4px rgba(121, 84, 135, .08); transform: translateY(-2px); }
+.redis-lifecycle-lab .network-lab-toolbar { background: #eaf4f0; }
+.redis-lifecycle-lab .network-scenario-tabs { border-color: #c6dcd5; background: #dcebe6; }
+.redis-lifecycle-lab .network-scenario-tabs button { color: #5d7c72; }
+.redis-lifecycle-lab .network-scenario-tabs button.is-active { color: #286d6b; }
+.redis-lifecycle-lab .network-goal-card { border-color: #c5dcd4; background: #f4faf7; }
+.redis-lifecycle-lab .network-goal-card > span { color: #286d6b; background: #dceee7; }
+.redis-lifecycle-lab .network-goal-card strong, .redis-lifecycle-lab .network-stage-copy h3 { color: #315f56; }
+.redis-lifecycle-lab .network-path { border-color: #d0e1da; }
+.redis-lifecycle-lab .network-path-node { border-color: #cbddd5; }
+.redis-lifecycle-lab .network-path-node.is-active { color: #286d6b; border-color: #72a897; background: #eaf6f0; box-shadow: 0 0 0 4px rgba(54, 115, 94, .08); }
+.redis-lifecycle-lab .network-path-node.is-active > span { color: #fff; background: #3c8574; }
+.redis-lifecycle-lab .network-stepper { border-color: #d3e3dc; }
+.redis-lifecycle-lab .network-stepper button { color: #6e857c; }
+.redis-lifecycle-lab .network-stepper button.is-active { background: #3b7d6e; }
+.redis-lifecycle-lab .network-packet-card { border-color: #c9ddd5; }
+.redis-lifecycle-lab .network-packet-head { color: #37665c; border-color: #d0e2da; background: #e4f1ec; }
+.redis-lifecycle-lab .network-play { background: #3b7d6e; }
+
+/* 大模型：用蓝紫色区分表示、训练与生成，并复用教学实验室的响应式骨架。 */
+.llm-hero { background: radial-gradient(circle at 82% 22%, rgba(99, 91, 160, .15), transparent 36%), linear-gradient(135deg, #f7f6fb 0%, #efedf8 100%); }
+.llm-hero h1 em { color: #5e568f; }
+.llm-hero .hero-kicker span { color: #5e568f; border-color: #c3bce1; }
+.llm-architecture-canvas { display: grid; gap: 10px; padding: 28px; background-color: #f6f5fb; background-image: radial-gradient(#d8d4eb .65px, transparent .65px); background-size: 16px 16px; }
+.llm-arch-layer { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(180px, .8fr); gap: 10px; align-items: center; padding: 10px; border: 1px solid #d6d0e5; border-radius: 9px; background: #fdfcff; transition: 200ms ease; }
+.llm-arch-layer > span { display: grid; min-height: 46px; place-items: center; color: #756c96; border: 1px dashed #cec6e3; border-radius: 6px; font-family: var(--mono); font-size: 8px; }
+.llm-arch-layer > div { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 12px; color: #594f7e; border: 1px solid #d7cfe8; border-radius: 7px; background: #f5f2fb; }
+.llm-arch-layer strong { font-size: 10px; }
+.llm-arch-layer small { color: #7b7292; font-size: 8px; line-height: 1.6; }
+.llm-arch-layer.input { border-color: #c3cde3; background: #f2f5fc; }
+.llm-arch-layer.model { border-color: #c9bfe0; background: #f5f1fa; }
+.llm-arch-layer.generation { border-color: #c8d8d2; background: #f1f8f5; }
+.llm-arch-layer.evidence { border-color: #ddc9d5; background: #fbf3f7; }
+.llm-architecture-canvas.focus-training .llm-arch-layer.model { border-color: #8d7cb8; box-shadow: 0 0 0 4px rgba(106, 88, 153, .09); transform: translateY(-2px); }
+.llm-architecture-canvas.focus-inference .llm-arch-layer.model, .llm-architecture-canvas.focus-inference .llm-arch-layer.generation { border-color: #718bb9; box-shadow: 0 0 0 4px rgba(76, 103, 153, .09); transform: translateY(-2px); }
+.llm-architecture-canvas.focus-capability .llm-arch-layer.input, .llm-architecture-canvas.focus-capability .llm-arch-layer.evidence { border-color: #688f84; box-shadow: 0 0 0 4px rgba(70, 120, 105, .09); transform: translateY(-2px); }
+.llm-generation-lab .network-lab-toolbar { background: #f0eef8; }
+.llm-generation-lab .network-scenario-tabs { border-color: #d4cce9; background: #e6e1f3; }
+.llm-generation-lab .network-scenario-tabs button { color: #756a98; }
+.llm-generation-lab .network-scenario-tabs button.is-active { color: #574c84; }
+.llm-generation-lab .network-goal-card { border-color: #d2c9e6; background: #f8f5fc; }
+.llm-generation-lab .network-goal-card > span { color: #5e568f; background: #e6e0f3; }
+.llm-generation-lab .network-goal-card strong, .llm-generation-lab .network-stage-copy h3 { color: #574c7c; }
+.llm-generation-lab .network-path { border-color: #ded6ed; }
+.llm-generation-lab .network-path-node { border-color: #d9d0e8; }
+.llm-generation-lab .network-path-node.is-active { color: #5c4f8c; border-color: #9b8bc2; background: #f2eefb; box-shadow: 0 0 0 4px rgba(106, 88, 153, .09); }
+.llm-generation-lab .network-path-node.is-active > span { color: #fff; background: #7564a4; }
+.llm-generation-lab .network-stepper { border-color: #ded6eb; }
+.llm-generation-lab .network-stepper button { color: #7b7099; }
+.llm-generation-lab .network-stepper button.is-active { background: #695a96; }
+.llm-generation-lab .network-packet-card { border-color: #d9d0e7; }
+.llm-generation-lab .network-packet-head { color: #5d4f85; border-color: #ded5ec; background: #f1edf8; }
+.llm-generation-lab .network-play { background: #6b5b98; }
+.llm-stage { align-items: start; }
+.llm-state-board, .llm-trajectory { margin: 18px 23px; padding: 17px; border: 1px solid #ddd5e9; border-radius: 10px; background: #fbfaff; }
+.llm-state-head, .llm-section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.llm-state-head strong { display: block; margin-top: 5px; color: #554878; font-size: 12px; }
+.llm-status-pill, .llm-table-status { display: inline-flex; align-items: center; padding: 4px 7px; color: #69558e; border: 1px solid #d6cbe6; border-radius: 999px; background: #f1ebf8; font-family: var(--mono); font-size: 8px; white-space: nowrap; }
+.llm-status-pill.is-warning { color: #966542; border-color: #e0c7b5; background: #fcf4ed; }
+.llm-context-box { margin-top: 15px; padding: 12px; border: 1px solid #d9d1e6; border-radius: 8px; background: #f5f2fa; }
+.llm-context-box > span, .llm-section-title > span { color: #75698f; font-size: 9px; }
+.llm-context-box code { display: block; margin-top: 8px; color: #574a76; font-family: var(--mono); font-size: 10px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.llm-budget-box, .llm-distribution-box { margin-top: 18px; }
+.llm-section-title { margin-bottom: 10px; }
+.llm-section-title strong { color: #6c5c8e; font-family: var(--mono); font-size: 8px; font-weight: 500; }
+.llm-budget-bar { display: flex; height: 34px; overflow: hidden; border: 1px solid #d7cde6; border-radius: 6px; background: #eee9f5; }
+.llm-budget-part { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 3px; border-right: 1px solid rgba(255,255,255,.7); font-size: 8px; white-space: nowrap; overflow: hidden; }
+.llm-budget-part:last-child { border-right: 0; }
+.llm-budget-part.is-system, .llm-budget-legend i.is-system { color: #4f638e; background: #dce4f4; }
+.llm-budget-part.is-history, .llm-budget-legend i.is-history { color: #7b6a4a; background: #eee5d3; }
+.llm-budget-part.is-user, .llm-budget-legend i.is-user { color: #4e7567; background: #dcece4; }
+.llm-budget-part.is-tool, .llm-budget-legend i.is-tool { color: #80556d; background: #efdce5; }
+.llm-budget-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 9px; }
+.llm-budget-legend span { display: flex; align-items: center; gap: 5px; color: #7d718e; font-size: 8px; }
+.llm-budget-legend i { width: 7px; height: 7px; border-radius: 2px; }
+.llm-prob-list { display: grid; gap: 9px; }
+.llm-prob-row { padding: 10px; border: 1px solid #e2daec; border-radius: 7px; background: #fff; }
+.llm-prob-row.is-selected { border-color: #a998c7; background: #f7f3fc; box-shadow: 0 0 0 3px rgba(106, 88, 153, .07); }
+.llm-prob-meta { display: flex; align-items: center; gap: 10px; }
+.llm-prob-meta strong { color: #54466f; font-size: 10px; }
+.llm-prob-meta span { flex: 1; color: #93879f; font-family: var(--mono); font-size: 8px; }
+.llm-prob-meta b { color: #67538d; font-family: var(--mono); font-size: 10px; }
+.llm-prob-track { height: 6px; margin-top: 7px; overflow: hidden; border-radius: 999px; background: #eee9f4; }
+.llm-prob-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a493c7, #74619e); transition: width 350ms ease; }
+.llm-prob-row > small { display: block; margin-top: 7px; color: #88769f; font-size: 8px; }
+.llm-empty-state { margin: 0; padding: 15px; color: #91849f; border: 1px dashed #d8cde6; border-radius: 7px; font-size: 9px; text-align: center; }
+.llm-output-box { display: grid; grid-template-columns: minmax(110px, .4fr) minmax(0, 1fr); gap: 10px; margin-top: 18px; }
+.llm-output-box > div { padding: 12px; border: 1px solid #ddd4e9; border-radius: 7px; background: #f6f2fb; }
+.llm-output-box span { display: block; color: #8d7e9e; font-size: 8px; }
+.llm-output-box strong, .llm-output-box code { display: block; margin-top: 6px; color: #594876; font-family: var(--mono); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.llm-fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+.llm-fact-grid > div { padding: 10px; border: 1px solid #e4dcec; border-radius: 6px; background: #fff; }
+.llm-fact-grid span { display: block; color: #94869f; font-size: 8px; }
+.llm-fact-grid strong { display: block; margin-top: 5px; color: #655377; font-size: 10px; }
+.llm-table-wrap { overflow-x: auto; }
+.llm-trajectory table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 9px; }
+.llm-trajectory th { padding: 9px 8px; color: #81738f; border-bottom: 1px solid #ded5e8; background: #f4f0f9; font-weight: 500; text-align: left; }
+.llm-trajectory td { padding: 10px 8px; color: #6e607e; border-bottom: 1px solid #eee8f3; }
+.llm-trajectory tr:last-child td { border-bottom: 0; }
+.llm-trajectory tr.is-current td { background: #f3eef9; }
+.llm-table-status { padding: 3px 6px; }
+.llm-table-status.is-done { color: #4f7567; border-color: #c9ddd4; background: #eaf4ef; }
+.llm-table-status.is-current { color: #614e89; border-color: #cbbce0; background: #eae2f5; }
+.llm-table-status.is-pending { color: #91879a; border-color: #e0d9e7; background: #f6f3f8; }
+.llm-progress { display: block; flex: 1; min-width: 120px; }
+.network-lab-footer > .llm-progress { display: block; }
+.llm-progress > div { display: flex; justify-content: space-between; margin-bottom: 5px; color: #897c99; font-size: 8px; }
+.llm-progress strong { color: #68548d; font-family: var(--mono); }
+.llm-progress-track { display: block; height: 5px; overflow: hidden; border-radius: 999px; background: #e5deee; }
+.llm-progress-track i { display: block; height: 100%; border-radius: inherit; background: #8270aa; transition: width 300ms ease; }
+.llm-footer-actions { display: flex; gap: 6px; }
+.llm-disclaimer { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 0 23px 16px; color: #91849e; font-size: 8px; line-height: 1.7; }
+.llm-disclaimer svg { flex-shrink: 0; margin-top: 1px; }
+
+/* 九主题响应式：主题卡片、实验室和架构图在平板与手机上逐级合并，避免横向溢出。 */
 @media (max-width: 1180px) {
   .site-track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topic-primer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1926,10 +2088,14 @@ body.is-resizing-sidebar { cursor: col-resize; user-select: none; }
   .network-path { padding: 12px 8px; }
   .network-path-node { min-height: 98px; padding: 10px 4px; }
   .network-path-node small { display: none; }
-  .network-arch-layer { grid-template-columns: 70px minmax(0, 1fr); }
-  .network-arch-layer > small { grid-column: 2; }
+  .network-arch-layer, .mysql-arch-layer, .redis-arch-layer, .llm-arch-layer { grid-template-columns: 70px minmax(0, 1fr); }
+  .network-arch-layer > small, .mysql-arch-layer > small, .redis-arch-layer > small, .llm-arch-layer > small { grid-column: 2; }
   .network-lab-footer { align-items: flex-start; flex-wrap: wrap; }
   .network-lab-footer p { order: 3; width: 100%; flex-basis: 100%; }
+  .llm-state-board, .llm-trajectory { margin: 16px; }
+  .llm-generation-lab .network-stepper { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .llm-progress { order: 3; flex-basis: 100%; }
+  .llm-footer-actions { margin-left: auto; }
   .linux-arch-layer { grid-template-columns: 70px repeat(3, minmax(0, 1fr)); }
 }
 
@@ -1959,6 +2125,14 @@ body.is-resizing-sidebar { cursor: col-resize; user-select: none; }
   .network-lab-footer { padding: 12px 14px; }
   .network-lab-footer > div { width: 100%; }
   .network-lab-footer > div button { flex: 1; justify-content: center; }
+  .llm-state-board, .llm-trajectory { margin: 14px; padding: 12px; }
+  .llm-generation-lab .network-path, .llm-generation-lab .network-stepper { grid-template-columns: 1fr !important; }
+  .llm-state-head, .llm-section-title { align-items: flex-start; flex-wrap: wrap; }
+  .llm-output-box { grid-template-columns: 1fr; }
+  .llm-budget-bar { height: 40px; }
+  .llm-budget-part { font-size: 7px; }
+  .llm-footer-actions { width: 100%; margin-left: 0; }
+  .llm-disclaimer { padding: 0 14px 14px; }
   .rag-query-card { margin: 14px 14px 0; }
   .rag-stepper, .linux-process-steps { margin-left: 14px; margin-right: 14px; }
   .rag-stepper button, .linux-process-steps button { min-height: 42px; }
@@ -1979,10 +2153,10 @@ body.is-resizing-sidebar { cursor: col-resize; user-select: none; }
   .linux-arch-layer { grid-template-columns: 1fr; }
   .linux-arch-layer > span { min-height: 30px; }
   .linux-architecture-canvas { padding: 18px 13px; }
-  .network-architecture-canvas { padding: 18px 13px; }
-  .network-arch-layer { grid-template-columns: 1fr; }
-  .network-arch-layer > span { min-height: 30px; }
-  .network-arch-layer > small { grid-column: 1; }
+  .network-architecture-canvas, .mysql-architecture-canvas, .redis-architecture-canvas, .llm-architecture-canvas { padding: 18px 13px; }
+  .network-arch-layer, .mysql-arch-layer, .redis-arch-layer, .llm-arch-layer { grid-template-columns: 1fr; }
+  .network-arch-layer > span, .mysql-arch-layer > span, .redis-arch-layer > span, .llm-arch-layer > span { min-height: 30px; }
+  .network-arch-layer > small, .mysql-arch-layer > small, .redis-arch-layer > small, .llm-arch-layer > small { grid-column: 1; }
   .linux-permission-editor { grid-template-columns: 1fr; }
   .linux-access-table > div, .linux-access-table article { grid-template-columns: 1fr 1.2fr repeat(3, .65fr); gap: 5px; padding: 9px 8px; font-size: 8px; }
   .linux-process-fact h3 { font-size: 18px; }

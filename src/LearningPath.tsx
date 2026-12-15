@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { agentLearningPath, agentLearningStages, kubernetesLearningPath, kubernetesLearningStages, learningPath, learningStages, linuxLearningPath, linuxLearningStages, moduleMap, networkLearningPath, networkLearningStages, ragLearningPath, ragLearningStages } from './knowledge'
+import { agentLearningPath, agentLearningStages, kubernetesLearningPath, kubernetesLearningStages, learningPath, learningStages, linuxLearningPath, linuxLearningStages, llmLearningPath, llmLearningStages, moduleMap, mysqlLearningPath, mysqlLearningStages, networkLearningPath, networkLearningStages, ragLearningPath, ragLearningStages, redisLearningPath, redisLearningStages } from './knowledge'
 import type { ModuleId, TrackId } from './knowledgeTypes'
 import { Icon } from './Icons'
 
@@ -46,6 +46,27 @@ export const pathConfig = {
     stages: networkLearningStages,
     path: networkLearningPath,
     description: '不用先懂代码。先认识数据包、协议和分层，再理解地址、路由、传输与日常应用，最后用抓包和性能证据排障。',
+  },
+  mysql: {
+    name: 'MySQL',
+    id: 'mysql-learning-path',
+    stages: mysqlLearningStages,
+    path: mysqlLearningPath,
+    description: '不用先写代码。先理解连接、SQL 与表，再深入 InnoDB、索引、事务和日志，最后掌握优化、复制、恢复与生产边界。',
+  },
+  redis: {
+    name: 'Redis',
+    id: 'redis-learning-path',
+    stages: redisLearningStages,
+    path: redisLearningPath,
+    description: '不用先懂分布式系统。先认识键、值和命令，再理解内存、过期与持久化，最后进入复制、分片、缓存并发和容量治理。',
+  },
+  llm: {
+    name: '大模型',
+    id: 'llm-learning-path',
+    stages: llmLearningStages,
+    path: llmLearningPath,
+    description: '不用先懂代码。先认识文本、Token 与 Transformer，再理解训练对齐和生成推理，最后掌握上下文、评估、安全与成本。',
   },
 } satisfies Record<TrackId, { name: string; id: string; stages: typeof learningStages; path: ModuleId[]; description: string }>
 

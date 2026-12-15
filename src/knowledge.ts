@@ -16,6 +16,19 @@ import { networkFoundationModules } from './knowledgeNetworkFoundation'
 import { networkTransportModules } from './knowledgeNetworkTransport'
 import { networkApplicationModules } from './knowledgeNetworkApplications'
 import { networkOperationsModules } from './knowledgeNetworkOperations'
+import { mysqlFoundationModules } from './knowledgeMySQLFoundation'
+import { mysqlStorageModules } from './knowledgeMySQLStorage'
+import { mysqlLogsModules } from './knowledgeMySQLLogs'
+import { mysqlOperationsModules } from './knowledgeMySQLOperations'
+import { redisFoundationModules } from './knowledgeRedisFoundation'
+import { redisAvailabilityModules } from './knowledgeRedisAvailability'
+import { redisCacheModules } from './knowledgeRedisCache'
+import { redisOperationsModules } from './knowledgeRedisOperations'
+import { llmFoundationModules } from './knowledgeLLMFoundation'
+import { llmTrainingModules } from './knowledgeLLMTraining'
+import { llmInferenceModules } from './knowledgeLLMInference'
+import { llmCapabilityModules } from './knowledgeLLMCapability'
+import { llmGovernanceModules } from './knowledgeLLMGovernance'
 import type { KnowledgeCategory, KnowledgeModule, ModuleGroup, ModuleId, TrackId } from './knowledgeTypes'
 
 /**
@@ -41,6 +54,19 @@ const collectedModules: KnowledgeModule[] = [
   ...networkTransportModules,
   ...networkApplicationModules,
   ...networkOperationsModules,
+  ...mysqlFoundationModules,
+  ...mysqlStorageModules,
+  ...mysqlLogsModules,
+  ...mysqlOperationsModules,
+  ...redisFoundationModules,
+  ...redisAvailabilityModules,
+  ...redisCacheModules,
+  ...redisOperationsModules,
+  ...llmFoundationModules,
+  ...llmTrainingModules,
+  ...llmInferenceModules,
+  ...llmCapabilityModules,
+  ...llmGovernanceModules,
 ]
 
 /**
@@ -63,13 +89,16 @@ export const moduleMap = Object.fromEntries(modules.map((module) => [module.id, 
 /** 用于验证 hash 路由中的模块 ID 是否真实存在。 */
 export const moduleIds = new Set<string>(modules.map((module) => module.id))
 
-/** 六条技术轨道的独立集合，供首页、地图与返回导航使用。 */
+/** 九条技术轨道的独立集合，供首页、地图与返回导航使用。 */
 export const dockerModules = modules.filter((module) => module.track === 'docker')
 export const agentModules = modules.filter((module) => module.track === 'agent')
 export const kubernetesModules = modules.filter((module) => module.track === 'kubernetes')
 export const ragModules = modules.filter((module) => module.track === 'rag')
 export const linuxModules = modules.filter((module) => module.track === 'linux')
 export const networkModules = modules.filter((module) => module.track === 'network')
+export const mysqlModules = modules.filter((module) => module.track === 'mysql')
+export const redisModules = modules.filter((module) => module.track === 'redis')
+export const llmModules = modules.filter((module) => module.track === 'llm')
 
 /** TrackId 到模块集合的完整映射；新增轨道时必须补齐，避免出现空路由。 */
 export const modulesByTrack: Record<TrackId, KnowledgeModule[]> = {
@@ -79,6 +108,9 @@ export const modulesByTrack: Record<TrackId, KnowledgeModule[]> = {
   rag: ragModules,
   linux: linuxModules,
   network: networkModules,
+  mysql: mysqlModules,
+  redis: redisModules,
+  llm: llmModules,
 }
 
 /** 每条轨道的展示分组；顺序表达学习层次，真正的先后关系仍由 dependencies 决定。 */
@@ -89,6 +121,9 @@ export const groupsByTrack: Record<TrackId, ModuleGroup[]> = {
   rag: ['问题与资料', '检索与排序', '生成与评估', '安全与运维'],
   linux: ['系统与内核', '进程与文件', '命令行工作', '服务与网络', '存储与排障'],
   network: ['网络基础', '链路与寻址', '路由与传输', '应用与命名', '边界与排障'],
+  mysql: ['数据库基础', '存储与索引', '日志与恢复', '查询与治理', '复制与安全'],
+  redis: ['键与命令', '生命周期与持久化', '高可用与分片', '缓存与并发', '观测与容量'],
+  llm: ['模型基础', '训练与对齐', '生成与推理', '能力与上下文', '评估与生产'],
 }
 
 /**
@@ -106,6 +141,8 @@ export const knowledgeCategories: KnowledgeCategory[] = [
       { id: 'kubernetes', category: 'infrastructure', title: 'Kubernetes', english: '声明式集群控制面', subtitle: '调度、网络、发布与集群运维', icon: 'network' },
       { id: 'linux', category: 'infrastructure', title: 'Linux', english: '操作系统与内核机制', subtitle: '进程、文件、服务、网络与排障', icon: 'terminal' },
       { id: 'network', category: 'infrastructure', title: '计算机网络', english: '网络协议与数据通信', subtitle: '地址、路由、传输、应用与排障', icon: 'network' },
+      { id: 'mysql', category: 'infrastructure', title: 'MySQL', english: '关系数据库与事务日志', subtitle: 'SQL、InnoDB、事务、复制与恢复', icon: 'database' },
+      { id: 'redis', category: 'infrastructure', title: 'Redis', english: '内存数据结构与缓存', subtitle: '键值、过期、持久化、高可用与缓存', icon: 'database' },
     ],
   },
   {
@@ -115,6 +152,7 @@ export const knowledgeCategories: KnowledgeCategory[] = [
     topics: [
       { id: 'agent', category: 'intelligent-systems', title: 'Agent', english: '受约束的行动循环', subtitle: '上下文、工具、规划与治理', icon: 'workflow' },
       { id: 'rag', category: 'intelligent-systems', title: 'RAG', english: '检索增强生成', subtitle: '资料、检索、证据与评估', icon: 'database' },
+      { id: 'llm', category: 'intelligent-systems', title: '大模型', english: '语言模型的机制与工程', subtitle: 'Token、Transformer、训练、推理与评估', icon: 'brain' },
     ],
   },
 ]
@@ -191,6 +229,33 @@ export const termModules: Record<string, ModuleId> = {
   TLS: 'network-tls',
   NAT: 'network-nat-firewall',
   抓包: 'network-packet-capture',
+  MySQL: 'mysql-mental-model',
+  SQL: 'mysql-sql-result-set',
+  结果集: 'mysql-sql-result-set',
+  主键: 'mysql-schema-types',
+  InnoDB: 'mysql-innodb-storage',
+  索引: 'mysql-index-btree',
+  'B+ 树': 'mysql-index-btree',
+  事务: 'mysql-transactions',
+  MVCC: 'mysql-mvcc-locks',
+  redo: 'mysql-redo-undo',
+  undo: 'mysql-redo-undo',
+  binlog: 'mysql-binlog',
+  执行计划: 'mysql-query-optimizer',
+  主从复制: 'mysql-replication',
+  连接池: 'mysql-connection-pool',
+  Redis: 'redis-mental-model',
+  键: 'redis-mental-model',
+  缓存: 'redis-cache-patterns',
+  TTL: 'redis-expiration-eviction',
+  RDB: 'redis-rdb-aof',
+  AOF: 'redis-rdb-aof',
+  Sentinel: 'redis-sentinel',
+  Cluster: 'redis-cluster',
+  哈希槽: 'redis-cluster',
+  分布式锁: 'redis-locks',
+  Lua: 'redis-transactions-lua',
+  管道: 'redis-pipeline',
   工作流: 'workflow-state',
   多智能体: 'multi-agent',
   人在回路: 'human-control',
@@ -206,6 +271,35 @@ export const termModules: Record<string, ModuleId> = {
   CSI: 'storage-csi',
   探针: 'probes-lifecycle',
   HPA: 'autoscaling',
+  'Token（词元）': 'llm-tokenization',
+  词元: 'llm-tokenization',
+  Transformer: 'llm-transformer',
+  注意力: 'llm-transformer',
+  词向量: 'llm-representation',
+  预训练: 'llm-pretraining',
+  微调: 'llm-fine-tuning',
+  对齐: 'llm-alignment',
+  温度: 'llm-sampling',
+  Temperature: 'llm-sampling',
+  Logits: 'llm-sampling',
+  Softmax: 'llm-sampling',
+  'KV 缓存': 'llm-kv-cache',
+  'KV Cache': 'llm-kv-cache',
+  量化: 'llm-quantization',
+  INT8: 'llm-quantization',
+  INT4: 'llm-quantization',
+  Prefill: 'llm-serving',
+  Decode: 'llm-serving',
+  TTFT: 'llm-serving',
+  TPOT: 'llm-serving',
+  推理: 'llm-serving',
+  Inference: 'llm-serving',
+  RLHF: 'llm-alignment',
+  'LLM 上下文窗口': 'llm-context-memory',
+  'Context Window': 'llm-context-memory',
+  幻觉: 'llm-evaluation',
+  Hallucination: 'llm-evaluation',
+  多模态: 'llm-multimodal',
 }
 
 /** 学习路径中的一个阶段；goal 说明为什么这些模块应该按此顺序出现。 */
@@ -446,3 +540,112 @@ export const networkLearningStages: LearningStage[] = [
 ]
 
 export const networkLearningPath: ModuleId[] = networkLearningStages.flatMap((stage) => stage.modules)
+
+/** MySQL 最佳学习路径：先理解语句与表，再进入存储、事务、日志、恢复与生产治理。 */
+export const mysqlLearningStages: LearningStage[] = [
+  {
+    id: 'mysql-foundations',
+    title: '先理解数据库怎样接收一条 SQL',
+    goal: '不用先写代码。先认识客户端、连接、SQL、结果集和表结构，知道一次查询从请求到返回经历了哪些边界。',
+    modules: ['mysql-mental-model', 'mysql-client-protocol', 'mysql-sql-result-set', 'mysql-schema-types'],
+  },
+  {
+    id: 'mysql-storage-transactions',
+    title: '理解记录怎样存储和并发变化',
+    goal: '从 InnoDB 页和 B+ 树理解索引与回表，再用事务、MVCC 和锁解释提交、回滚、快照与死锁。',
+    modules: ['mysql-innodb-storage', 'mysql-index-btree', 'mysql-transactions', 'mysql-mvcc-locks'],
+  },
+  {
+    id: 'mysql-logs-recovery',
+    title: '让变化可恢复、可复制',
+    goal: '分清 undo、redo 和 binlog，理解两阶段提交，再把日志、备份和时间点恢复串成完整恢复链。',
+    modules: ['mysql-redo-undo', 'mysql-binlog', 'mysql-backup-recovery'],
+  },
+  {
+    id: 'mysql-query-governance',
+    title: '用计划与连接证据治理查询',
+    goal: '从执行计划和实际扫描量定位慢查询，再用连接池、性能指标和安全边界保护数据库。',
+    modules: ['mysql-query-optimizer', 'mysql-connection-pool', 'mysql-performance'],
+  },
+  {
+    id: 'mysql-replication-security',
+    title: '进入复制与生产边界',
+    goal: '理解主从事件流、复制延迟和故障切换，最后用最小权限、参数化查询与恢复演练约束真实使用。',
+    modules: ['mysql-replication', 'mysql-security'],
+  },
+]
+
+export const mysqlLearningPath: ModuleId[] = mysqlLearningStages.flatMap((stage) => stage.modules)
+
+/** Redis 最佳学习路径：先理解键值对象，再进入内存、持久化、高可用、缓存与运维边界。 */
+export const redisLearningStages: LearningStage[] = [
+  {
+    id: 'redis-data-model',
+    title: '先认识键、值和命令',
+    goal: '不用先懂分布式系统。先理解键值模型、五类数据结构、单线程命令执行和内存对象编码。',
+    modules: ['redis-mental-model', 'redis-data-types', 'redis-command-execution', 'redis-memory-objects'],
+  },
+  {
+    id: 'redis-lifecycle-persistence',
+    title: '理解键怎样过期和恢复',
+    goal: '分清 TTL 到期与内存淘汰，再比较 RDB 快照和 AOF 日志的恢复粒度、开销和丢失窗口。',
+    modules: ['redis-expiration-eviction', 'redis-rdb-aof'],
+  },
+  {
+    id: 'redis-availability-sharding',
+    title: '让状态有副本并可扩展',
+    goal: '跟随主从复制、Sentinel 故障转移和 Cluster 哈希槽，理解副本、自动切换与分片分别解决什么。',
+    modules: ['redis-replication', 'redis-sentinel', 'redis-cluster'],
+  },
+  {
+    id: 'redis-cache-concurrency',
+    title: '正确使用缓存与原子操作',
+    goal: '掌握缓存读写模式、穿透击穿雪崩、限时锁、Lua 与管道的边界，避免把单命令原子误当业务原子。',
+    modules: ['redis-cache-patterns', 'redis-cache-failures', 'redis-locks', 'redis-transactions-lua', 'redis-pipeline'],
+  },
+  {
+    id: 'redis-operations-capacity',
+    title: '用观测与容量证据稳定运行',
+    goal: '从命中率、慢日志、内存、复制延迟和安全配置取得证据，并为碎片、热点和增长预留容量。',
+    modules: ['redis-observability-security', 'redis-capacity'],
+  },
+]
+
+export const redisLearningPath: ModuleId[] = redisLearningStages.flatMap((stage) => stage.modules)
+
+/** 大模型最佳学习路径：先解释文本怎样变成数字，再解释训练、生成、能力与生产边界。 */
+export const llmLearningStages: LearningStage[] = [
+  {
+    id: 'llm-foundation',
+    title: '模型怎样理解文本',
+    goal: '不用先懂代码。先建立参数与预测模型，再理解 Token、Transformer、注意力与向量表示。',
+    modules: ['llm-mental-model', 'llm-tokenization', 'llm-transformer', 'llm-representation'],
+  },
+  {
+    id: 'llm-training',
+    title: '模型怎样学会回答',
+    goal: '分清预训练、微调与对齐的目标，再用思维链理解生成过程怎样被组织和约束。',
+    modules: ['llm-pretraining', 'llm-fine-tuning', 'llm-alignment', 'llm-reasoning'],
+  },
+  {
+    id: 'llm-inference',
+    title: '一次回答怎样生成',
+    goal: '从采样和 KV 缓存进入推理，再理解量化、批处理与服务部署对延迟和成本的影响。',
+    modules: ['llm-sampling', 'llm-kv-cache', 'llm-quantization', 'llm-serving'],
+  },
+  {
+    id: 'llm-capability',
+    title: '模型怎样连接真实世界',
+    goal: '理解上下文不是永久记忆，多模态不是天然可靠，工具返回也必须经过核对。',
+    modules: ['llm-context-memory', 'llm-multimodal', 'llm-tool-grounding'],
+  },
+  {
+    id: 'llm-governance',
+    title: '怎样证明系统可靠',
+    goal: '用评估集、安全边界和可观测证据判断质量，把单次演示变成可测量、可追溯的生产系统。',
+    modules: ['llm-evaluation', 'llm-safety', 'llm-observability-cost'],
+  },
+]
+
+export const llmLearningPath: ModuleId[] = llmLearningStages.flatMap((stage) => stage.modules)
+

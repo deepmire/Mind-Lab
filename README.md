@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-7-646cff)](https://vite.dev/)
 
-一个面向零基础学习者的中文可视化学习应用，用「意图 → 机制 → 权衡」的顺序讲透 **Docker、Kubernetes、Agent、RAG、Linux 与计算机网络**。
+一个面向零基础学习者的中文可视化学习应用，用「意图 → 机制 → 权衡」的顺序讲透 **Docker、Kubernetes、Agent、RAG、Linux、计算机网络、MySQL、Redis 与大模型**。
 
 它不是命令速查表，而是把每项技术拆成可播放的机制、完整的状态变化、可复现的示例和可观察的证据。学习目标是：读完一个模块后，你能解释它为什么存在、内部如何变化、输出应该是什么、如何验证与排障，只剩亲手实操。
 
@@ -18,6 +18,9 @@
 
 网站使用 hash 路由，因此可以直接分享某个主题或模块地址，例如：
 
+- <https://deepmire.github.io/Mind-Lab/#mysql>
+- <https://deepmire.github.io/Mind-Lab/#redis>
+- <https://deepmire.github.io/Mind-Lab/#llm>
 - <https://deepmire.github.io/Mind-Lab/#network>
 - <https://deepmire.github.io/Mind-Lab/#module/network-routing>
 
@@ -29,10 +32,15 @@
 | 基础设施与运行时 | Kubernetes | 18 | `#kubernetes` | 6 个阶段：控制平面 → 工作负载调度 → 网络入口 → 配置存储发布 → 弹性观测运维 → 生产边界 |
 | 智能系统与工程 | Agent | 16 | `#agent` | 5 个阶段：模型运行时 → 知识工具 → 规划控制 → 协作恢复 → 生产运维 |
 | 智能系统与工程 | RAG | 13 | `#rag` | 5 个阶段：问题资料 → 检索排序 → 证据生成 → 质量安全 → 上线运维 |
+| 智能系统与工程 | 大模型 | 18 | `#llm` | 5 个阶段：模型基础 → 训练对齐 → 生成推理 → 能力上下文 → 评估生产 |
 | 基础设施与运行时 | Linux | 15 | `#linux` | 5 个阶段：系统内核 → 进程文件 → 命令行 → 服务网络 → 存储启动排障 |
 | 基础设施与运行时 | 计算机网络 | 16 | `#network` | 5 个阶段：通信模型 → 链路寻址 → 路由传输 → 应用命名 → 边界排障 |
+| 基础设施与运行时 | MySQL | 16 | `#mysql` | 5 个阶段：客户端与 SQL → 存储事务 → 日志恢复 → 查询治理 → 复制安全 |
+| 基础设施与运行时 | Redis | 16 | `#redis` | 5 个阶段：键值命令 → 过期持久化 → 复制故障转移分片 → 缓存并发 → 观测容量 |
 
-六个主题是彼此独立的学习模块，没有默认先后顺序。它们共享统一的数据契约与七节阅读结构，但拥有各自的模块集合、依赖图、首页、交互实验与最佳学习路径；一级知识分类只用于组织目录，不生成跨主题依赖。
+九个主题共 142 个深潜模块，是彼此独立的学习轨道，没有默认先后顺序。它们共享统一的数据契约与七节阅读结构，但拥有各自的模块集合、依赖图、首页、交互实验与最佳学习路径；一级知识分类只用于组织目录，不生成跨主题依赖。
+
+大模型轨道包含 18 个模块：从模型、Token、Transformer 与表示开始，依次学习预训练、微调、对齐、推理、采样、KV 缓存、量化与服务，再进入上下文、多模态、工具落地、评估、安全与生产成本。所有示例使用固定教学数据和 Python 标准库离线模拟，不下载模型、不调用外部 API，也不会把模拟结果冒充真实模型输出。
 
 ## 七节学习结构
 
@@ -99,7 +107,7 @@ npm run preview
 
 Vite 的 `base` 已在 [vite.config.ts](vite.config.ts) 中配置为 `/Mind-Lab/`，与当前仓库名和 Pages 项目路径保持一致。若以后修改仓库名或绑定自定义域名，需要同步调整该配置。
 
-当前应用是纯前端项目，不需要后端、数据库或外部 API 即可学习。Kubernetes、RAG 与计算机网络示例使用确定性的离线模拟，不会连接或修改真实集群、模型、文档服务或网络设备；Linux 与网络真实命令只在读者自己的对应环境中执行，并会明确标注适用平台。
+当前应用是纯前端项目，不需要后端、数据库或外部 API 即可学习。Kubernetes、RAG、计算机网络、MySQL、Redis 与大模型示例使用确定性的离线模拟，不会连接或修改真实集群、模型、文档服务、网络设备、数据库或缓存；Linux 与网络真实命令只在读者自己的对应环境中执行，并会明确标注适用平台。
 
 ## 页面与路由
 
@@ -114,9 +122,15 @@ Vite 的 `base` 已在 [vite.config.ts](vite.config.ts) 中配置为 `/Mind-Lab/
 | `#rag` | RAG 首页 |
 | `#linux` | Linux 首页 |
 | `#network` | 计算机网络首页 |
+| `#mysql` | MySQL 首页 |
+| `#redis` | Redis 首页 |
+| `#llm` | 大模型首页 |
 | `#module/<module-id>` | 任意深潜模块 |
 | `#module/kubernetes-architecture` | 示例：Kubernetes 架构与声明式控制 |
 | `#module/deployments-rollouts` | 示例：Deployment 与滚动发布 |
+| `#module/mysql-transactions` | 示例：MySQL 事务与 ACID |
+| `#module/redis-expiration-eviction` | 示例：Redis 过期与淘汰 |
+| `#module/llm-tokenization` | 示例：大模型 Token 与分词 |
 
 模块页的「返回知识图谱」会根据模块所属轨道跳回正确首页，不会错误返回上一个浏览的技术。
 
@@ -135,6 +149,9 @@ Vite 的 `base` 已在 [vite.config.ts](vite.config.ts) 中配置为 `/Mind-Lab/
 - **RAG 流水线实验室**：切换退款、发票与资料不足场景，逐步观察片段、候选、重排、上下文、引用与拒答。
 - **Linux 运行时实验室**：播放 fork、exec、信号与回收状态，并切换文件权限预判不同用户的访问结果。
 - **计算机网络数据包实验室**：切换跨网 HTTPS、局域网传输与 DNS 失败场景，观察 DNS、ARP、路由、TCP、TLS、HTTP 的状态与证据。
+- **MySQL 查询实验室**：切换索引查询、事务提交与慢查询，观察解析、优化器、InnoDB、日志和提交状态。
+- **Redis 键值生命周期实验室**：切换缓存命中、未命中回填与过期淘汰，观察命令、内存对象、TTL 和持久化边界。
+- **大模型生成实验室**：切换逐 Token 生成、温度采样和上下文工具核对，观察候选概率、上下文预算、截断与执行边界。
 
 ## 技术栈
 
@@ -178,17 +195,36 @@ Mind-Lab/
 │  ├─ knowledgeNetworkTransport.ts    # 路由、TCP 与 UDP
 │  ├─ knowledgeNetworkApplications.ts # DNS、HTTP 与 TLS
 │  ├─ knowledgeNetworkOperations.ts   # NAT、DHCP、抓包、排障与性能
+│  ├─ knowledgeMySQLFoundation.ts     # MySQL 连接、SQL、结果集与表结构
+│  ├─ knowledgeMySQLStorage.ts        # InnoDB、索引、事务、MVCC 与锁
+│  ├─ knowledgeMySQLLogs.ts           # redo、undo、binlog 与备份恢复
+│  ├─ knowledgeMySQLOperations.ts     # 优化器、连接池、性能、复制与安全
+│  ├─ knowledgeRedisFoundation.ts     # Redis 键值、数据结构、命令与内存对象
+│  ├─ knowledgeRedisAvailability.ts   # Redis 过期淘汰、RDB/AOF、复制、Sentinel 与 Cluster
+│  ├─ knowledgeRedisCache.ts          # Redis 缓存模式、故障、锁、Lua 与管道
+│  ├─ knowledgeRedisOperations.ts     # Redis 观测、安全与容量
+│  ├─ knowledgeLLMFoundation.ts       # 大模型、Token、Transformer 与表示
+│  ├─ knowledgeLLMTraining.ts         # 预训练、微调、对齐与推理
+│  ├─ knowledgeLLMInference.ts        # 采样、KV 缓存、量化与服务
+│  ├─ knowledgeLLMCapability.ts       # 上下文、多模态与工具落地
+│  ├─ knowledgeLLMGovernance.ts       # 评估、安全、可观测与成本
 │  ├─ AgentOverview.tsx               # Agent 七节首页
 │  ├─ RagOverview.tsx                 # RAG 七节首页
 │  ├─ LinuxOverview.tsx               # Linux 七节首页
 │  ├─ NetworkOverview.tsx             # 计算机网络七节首页
-│  ├─ TopicPrimer.tsx                 # RAG/Linux/网络零基础共享导读
+│  ├─ MySQLOverview.tsx               # MySQL 七节首页
+│  ├─ RedisOverview.tsx               # Redis 七节首页
+│  ├─ LLMOverview.tsx                 # 大模型七节首页
+│  ├─ TopicPrimer.tsx                 # 九主题零基础共享导读
 │  ├─ RagPipelineLab.tsx              # RAG 代表路径实验室
 │  ├─ LinuxRuntimeLab.tsx             # Linux 进程与权限实验室
 │  ├─ NetworkPacketLab.tsx            # 计算机网络数据包路径实验室
+│  ├─ MySQLQueryLab.tsx               # MySQL 查询与事务路径实验室
+│  ├─ RedisLifecycleLab.tsx           # Redis 键值生命周期实验室
+│  ├─ LLMGenerationLab.tsx            # 大模型生成与采样实验室
 │  ├─ KubernetesOverview.tsx          # Kubernetes 七节首页
-│  ├─ KnowledgeMap.tsx                # 六轨道依赖知识地图
-│  ├─ LearningPath.tsx                # 六轨道分阶段学习路径
+│  ├─ KnowledgeMap.tsx                # 九轨道依赖知识地图
+│  ├─ LearningPath.tsx                # 九轨道分阶段学习路径
 │  ├─ ModuleView.tsx                  # 通用七节深潜页
 │  ├─ KubernetesReconcileLab.tsx      # Kubernetes 控制循环实验室
 │  ├─ AgentLoopLab.tsx                # Agent 运行时轨迹实验室
@@ -225,8 +261,9 @@ Mind-Lab/
 2. 在对应 `knowledge*.ts` 数组中新增完整 `KnowledgeModule` 对象。
 3. 设置所属 `track`、`group` 与 `dependencies`。
 4. 把模块加入该轨道的 `*LearningStages`，保证学习路径完整覆盖。
-5. 如果属于新技术主题，还需补齐 `modulesByTrack`、`groupsByTrack`、`pathConfig` 和首页路由。
-6. 运行 `npm run build`，检查严格类型错误。
+5. 如果属于新技术主题，还需补齐 `modulesByTrack`、`groupsByTrack`、`knowledgeCategories`、`termModules`、`pathConfig`、首页卡片、地图文案和 hash 路由。
+6. 为首页补齐零基础导读、七节总览与主题专属交互实验，并增加响应式样式。
+7. 运行 `npm run build`，检查严格类型错误。
 
 依赖边建议只表达真正的学习前置关系。不要把「同一章节」误当成依赖，也不要把依赖图谱当成唯一学习顺序。
 

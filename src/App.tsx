@@ -1,6 +1,6 @@
 /**
  * 应用外壳与本地 hash 路由。
- * 默认进入网站导览，六条技术轨道共享可伸缩分组侧边栏和七节阅读结构，但首页、地图、学习路径与模块数据彼此独立。
+ * 默认进入网站导览，九条技术轨道共享可伸缩分组侧边栏和七节阅读结构，但首页、地图、学习路径与模块数据彼此独立。
  */
 import { useEffect, useState } from 'react'
 import { AgentOverview } from './AgentOverview'
@@ -8,13 +8,16 @@ import { DockerSimulator } from './DockerSimulator'
 import { DockerMark, Icon, type IconName } from './Icons'
 import { KnowledgeMap } from './KnowledgeMap'
 import { KubernetesOverview } from './KubernetesOverview'
+import { LLMOverview } from './LLMOverview'
 import { LearningPath } from './LearningPath'
 import { LinuxOverview } from './LinuxOverview'
 import { dockerModules, moduleIds, moduleMap, moduleTrack, topicMap } from './knowledge'
 import type { ModuleId, TrackId } from './knowledgeTypes'
 import { ModuleView } from './ModuleView'
+import { MySQLOverview } from './MySQLOverview'
 import { NetworkOverview } from './NetworkOverview'
 import { RagOverview } from './RagOverview'
+import { RedisOverview } from './RedisOverview'
 import { SectionHeading } from './SectionHeading'
 import { Sidebar, type SectionLink } from './Sidebar'
 import { SiteOverview } from './SiteOverview'
@@ -147,6 +150,9 @@ function readTrackRoute(): TrackId | null {
   if (window.location.hash === '#rag') return 'rag'
   if (window.location.hash === '#linux') return 'linux'
   if (window.location.hash === '#network') return 'network'
+  if (window.location.hash === '#mysql') return 'mysql'
+  if (window.location.hash === '#redis') return 'redis'
+  if (window.location.hash === '#llm') return 'llm'
   return null
 }
 
@@ -307,6 +313,12 @@ export default function App() {
           <LinuxOverview onOpenModule={openModule} />
         ) : activeTrack === 'network' ? (
           <NetworkOverview onOpenModule={openModule} />
+        ) : activeTrack === 'mysql' ? (
+          <MySQLOverview onOpenModule={openModule} />
+        ) : activeTrack === 'redis' ? (
+          <RedisOverview onOpenModule={openModule} />
+        ) : activeTrack === 'llm' ? (
+          <LLMOverview onOpenModule={openModule} />
         ) : (
           <>
         <section className="hero" aria-labelledby="hero-title">
@@ -467,7 +479,7 @@ export default function App() {
             <div className="stop-top"><span><Icon name="check" size={17} /> Docker 全景已展开</span><small>{dockerModules.length} 个依赖模块 · 完整状态与示例</small></div>
             <h3>不再停在命令层。沿任意概念进入它的完整机制。</h3>
             <p>每个模块都包含理念、设计、诞生动机、核心抽象、完整执行状态、可复现示例、代价与边界。你可以从最关心的节点开始。</p>
-            <div className="stop-footer"><span>Docker 依赖图</span><strong>{dockerModules.length} / {dockerModules.length} 模块可用</strong><span>六个独立主题均可深潜</span></div>
+            <div className="stop-footer"><span>Docker 依赖图</span><strong>{dockerModules.length} / {dockerModules.length} 模块可用</strong><span>九个独立主题均可深潜</span></div>
           </div>
         </section>
 

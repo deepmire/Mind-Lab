@@ -15,10 +15,12 @@ import type { KnowledgeModule, ModuleId, TrackId } from './knowledgeTypes'
 import { Icon } from './Icons'
 import { LearningPathNavigator } from './LearningPath'
 import { MechanismDiagram } from './MechanismDiagram'
+import { MySQLQueryLab } from './MySQLQueryLab'
 import { NetworkPacketLab } from './NetworkPacketLab'
 import { RagPipelineLab } from './RagPipelineLab'
+import { RedisLifecycleLab } from './RedisLifecycleLab'
 import { SectionHeading } from './SectionHeading'
-import { LinuxPrimer, NetworkPrimer, RagPrimer } from './TopicPrimer'
+import { LinuxPrimer, MysqlPrimer, NetworkPrimer, RagPrimer, RedisPrimer } from './TopicPrimer'
 
 /**
  * 代表路径播放器。
@@ -185,7 +187,7 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
       <section className="module-hero">
         <button className="back-button" onClick={onBack}><Icon name="arrow" size={15} className="rotate-180" /> 返回 {trackName} 知识地图</button>
         <div className="module-hero-kicker"><span>深入学习</span><i />{module.group}<i />完整模块</div>
-        <div className="module-hero-main"><div><h1>{module.title}</h1>{track !== 'agent' && track !== 'rag' && track !== 'linux' && track !== 'network' && <span className="module-english">{module.english}</span>}<p>{module.summary}</p></div><div className="module-hero-icon"><Icon name={module.icon} size={54} /></div></div>
+        <div className="module-hero-main"><div><h1>{module.title}</h1>{track !== 'agent' && track !== 'rag' && track !== 'linux' && track !== 'network' && track !== 'mysql' && track !== 'redis' && track !== 'llm' && <span className="module-english">{module.english}</span>}<p>{module.summary}</p></div><div className="module-hero-icon"><Icon name={module.icon} size={54} /></div></div>
         <div className="module-breadcrumb"><span>{module.dependencies.length ? '建议先了解' : '开始要求'}</span>{module.dependencies.length ? module.dependencies.map((id) => <button key={id} onClick={() => onOpenModule(id)}>{moduleMap[id].title}<Icon name="chevron" size={12} /></button>) : <small>无需前置模块；本页会用具体场景解释每个新词</small>}</div>
         <div className="learning-loop" aria-label="学习闭环">
           <span className="learning-loop-label">学完标准</span>
@@ -200,6 +202,8 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
       {track === 'rag' && <RagPrimer />}
       {track === 'linux' && <LinuxPrimer />}
       {track === 'network' && <NetworkPrimer />}
+      {track === 'mysql' && <MysqlPrimer />}
+      {track === 'redis' && <RedisPrimer />}
 
       <LearningPathNavigator track={track} currentModule={module.id} onOpenModule={onOpenModule} />
 
@@ -237,6 +241,8 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
         {module.id === 'rag-intent' && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>亲手走完一次 RAG</span><small>切换正常回答与资料不足场景，观察证据如何改变结论</small></div><RagPipelineLab /></div>}
         {(module.id === 'linux-mental-model' || module.id === 'linux-process-model') && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>亲手观察 Linux 状态</span><small>切换进程生命周期与文件权限，预判下一步结果</small></div><LinuxRuntimeLab /></div>}
         {(module.id === 'network-mental-model' || module.id === 'network-layering') && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>亲手观察数据包路径</span><small>切换跨网访问、局域网传输与 DNS 失败，对照每一层证据</small></div><NetworkPacketLab /></div>}
+        {(module.id === 'mysql-mental-model' || module.id === 'mysql-query-optimizer') && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>亲手观察 SQL 执行状态</span><small>切换索引查询、事务提交与慢查询，对照计划和日志证据</small></div><MySQLQueryLab /></div>}
+        {(module.id === 'redis-mental-model' || module.id === 'redis-expiration-eviction') && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>亲手观察键值生命周期</span><small>切换缓存命中、回填与过期淘汰，对照每一层状态</small></div><RedisLifecycleLab /></div>}
         <div className="path-summary"><Icon name="arrow" size={17} /><p><strong>一句话机制：</strong>{module.path.summary}</p></div>
       </section>
 

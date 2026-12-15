@@ -210,7 +210,7 @@ export function AgentOverview({ onOpenModule }: { onOpenModule: (id: ModuleId) =
       <section id="boundary" data-section="7" className="learning-section">
         <SectionHeading number={7} title="边界" lead="知道它挡住了什么，才知道什么时候不能继续交给模型。" />
         <div className="boundary-grid"><article className="boundary-yes"><span className="card-label"><Icon name="check" size={16} /> 这条设计挡住了</span><ul><li>一次模型调用无法处理多步骤外部依赖</li><li>工具结果与后续建议之间缺少信息连接</li><li>运行过程不可见、无法判断是否真的执行</li><li>高风险动作绕过宿主权限直接发生</li></ul></article><article className="boundary-no"><span className="card-label"><Icon name="close" size={16} /> 这条设计没挡住</span><ul><li>模型一本正经地编造错误内容</li><li>资料或工具返回里藏着的恶意指令</li><li>没有防重复设计的操作在重试后执行多次</li><li>资料泄露、费用失控与多个 Agent 一起放大错误</li><li>缺少固定测试题时无法证明质量提升</li></ul></article></div>
-        <div className="stop-card"><div className="stop-top"><span><Icon name="check" size={17} /> Agent 全景已展开</span><small>{agentModules.length} 个依赖模块 · 完整状态与示例</small></div><h3>不止学会“让模型调用工具”，而是看懂怎样让行动可控、可验证、可恢复。</h3><p>每个模块都包含理念、设计、诞生动机、核心抽象、完整执行状态、可复现示例、代价与边界。</p><div className="stop-footer"><span>Agent 依赖图</span><strong>{agentModules.length} / {agentModules.length} 模块可用</strong><span>六条技术轨道均可独立深潜</span></div></div>
+        <div className="stop-card"><div className="stop-top"><span><Icon name="check" size={17} /> Agent 全景已展开</span><small>{agentModules.length} 个依赖模块 · 完整状态与示例</small></div><h3>不止学会“让模型调用工具”，而是看懂怎样让行动可控、可验证、可恢复。</h3><p>每个模块都包含理念、设计、诞生动机、核心抽象、完整执行状态、可复现示例、代价与边界。</p><div className="stop-footer"><span>Agent 依赖图</span><strong>{agentModules.length} / {agentModules.length} 模块可用</strong><span>九条技术轨道均可独立深潜</span></div></div>
       </section>
 
       {/* 页脚只保留品牌、学习主张和当前轨道标识，不承载额外交互。 */}

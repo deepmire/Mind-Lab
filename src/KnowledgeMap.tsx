@@ -11,6 +11,9 @@ const mapCopy: Record<TrackId, { title: string; legend: string }> = {
   rag: { title: 'RAG 学习地图', legend: '从资料准备到可检索证据，再到可核对答案' },
   linux: { title: 'Linux 学习地图', legend: '从内核与进程到文件、服务、网络和排障' },
   network: { title: '计算机网络学习地图', legend: '从数据包与分层到地址、传输、应用和排障证据' },
+  mysql: { title: 'MySQL 学习地图', legend: '从客户端与 SQL 到存储、事务、日志、复制与恢复' },
+  redis: { title: 'Redis 学习地图', legend: '从键与命令到内存、持久化、高可用、缓存与容量' },
+  llm: { title: '大模型学习地图', legend: '从 Token 与 Transformer 到训练对齐、生成推理与生产评估' },
 }
 
 /** 每条轨道首次打开时选择最能代表其整体机制的入口模块。 */
@@ -20,6 +23,9 @@ function defaultModule(track: TrackId): ModuleId {
   if (track === 'rag') return 'rag-intent'
   if (track === 'linux') return 'linux-mental-model'
   if (track === 'network') return 'network-mental-model'
+  if (track === 'mysql') return 'mysql-mental-model'
+  if (track === 'redis') return 'redis-mental-model'
+  if (track === 'llm') return 'llm-mental-model'
   return 'docker-engine'
 }
 
@@ -63,7 +69,7 @@ export function KnowledgeMap({ track = 'docker', initial, onOpenModule, compact 
         </div>
       </div>
       <div className="map-detail" key={selectedModule.id}>
-        <div className="map-detail-title"><span className="map-detail-icon"><Icon name={selectedModule.icon} size={22} /></span><div><span className="eyebrow">{track === 'agent' || track === 'rag' || track === 'linux' || track === 'network' ? selectedModule.group : selectedModule.english}</span><h3>{selectedModule.title}</h3></div></div>
+        <div className="map-detail-title"><span className="map-detail-icon"><Icon name={selectedModule.icon} size={22} /></span><div><span className="eyebrow">{track === 'agent' || track === 'rag' || track === 'linux' || track === 'network' || track === 'mysql' || track === 'redis' || track === 'llm' ? selectedModule.group : selectedModule.english}</span><h3>{selectedModule.title}</h3></div></div>
         <p>{selectedModule.summary}</p>
         <div className="map-relations">
           <div><span>用到的知识</span>{selectedModule.dependencies.length ? selectedModule.dependencies.map((id) => <button key={id} onClick={() => setSelected(id)}>{modulesByTrack[track].find((module) => module.id === id)?.title ?? id}</button>) : <small>从零开始，不需要先学其他模块</small>}</div>
