@@ -1,4 +1,4 @@
-import { categoryByTopic, groupsByTrack, modules, modulesByTrack } from './knowledge'
+import { groupsByTrack, modules, modulesByTrack } from './knowledge'
 import type { ModuleId, TrackId } from './knowledgeTypes'
 import { Icon, type IconName } from './Icons'
 import { MechanismDiagram } from './MechanismDiagram'
