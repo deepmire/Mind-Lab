@@ -1,3 +1,6 @@
+packages:
+  - '.'
+
 overrides:
   esbuild: npm:esbuild-wasm@^0.28.2
   rollup: npm:@rollup/wasm-node@^4.68.8
