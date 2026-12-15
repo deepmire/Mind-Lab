@@ -4,6 +4,7 @@
  * 并通过统一回调把知识点连接到深潜模块。
  */
 import { useState } from 'react'
+import { AgentMasteryProgress } from './AgentEnhancements'
 import { AgentPrimer } from './AgentPrimer'
 import { AgentLoopLab } from './AgentLoopLab'
 import { ContextBudgetLab } from './ContextBudgetLab'
@@ -109,12 +110,14 @@ export function AgentOverview({ onOpenModule }: { onOpenModule: (id: ModuleId) =
       <section className="hero agent-hero" aria-labelledby="agent-hero-title">
         <div className="hero-kicker"><span>ROUND 02</span><i />机制优先学习法</div>
         <h1 id="agent-hero-title">Agent：不是更聪明的聊天框，<br /><em>而是一个受约束的行动循环。</em></h1>
-        <p className="hero-lead">从一次模型调用开始，逐步看清上下文怎样装配、模型怎样提出动作、宿主怎样校验和执行，以及系统怎样在失败、越权与不确定时停住。</p>
-        <div className="hero-meta"><span><Icon name="play" size={14} /> 可切换运行时轨迹</span><span><Icon name="layers" size={14} /> 6 个状态切片</span><span><Icon name="terminal" size={14} /> 命令与输出对照</span><span><Icon name="network" size={14} /> {agentModules.length} 个深潜模块</span></div>
+        <p className="hero-lead">从一次模型调用开始，逐步看清上下文怎样装配、模型怎样提出动作、宿主怎样校验和执行，以及系统怎样在失败、越权与不确定时停住。读完用掌握检查验证，再把结论带进真实实操。</p>
+        <div className="hero-meta"><span><Icon name="play" size={14} /> 可切换运行时轨迹</span><span><Icon name="layers" size={14} /> 6 个状态切片</span><span><Icon name="terminal" size={14} /> 命令与输出对照</span><span><Icon name="network" size={14} /> {agentModules.length} 个深潜模块与掌握检查</span></div>
         <div className="hero-actions"><button className="hero-cta" onClick={() => document.getElementById('philosophy')?.scrollIntoView({ behavior: 'smooth' })}>从理念开始 <Icon name="arrow" size={17} /></button><button className="hero-path-cta" onClick={() => document.getElementById('agent-learning-path')?.scrollIntoView({ behavior: 'smooth' })}>查看最佳学习路径 <Icon name="network" size={16} /></button></div>
         <div className="hero-aside" aria-label="阅读顺序"><span className="aside-label">READING ORDER</span>{[['01', '模型', '它只能提出什么'], ['02', '运行时', '谁真正执行'], ['03', '边界', '何时必须停下']].map(([number, title, text]) => <div key={number}><span>{number}</span><p><strong>{title}</strong><small>{text}</small></p></div>)}</div>
         <div className="hero-watermark agent-watermark" aria-hidden="true"><Icon name="agent" size={230} /></div>
       </section>
+
+      <div className="overview-primer"><div className="agent-scope-banner"><span><Icon name="layers" size={16} /></span><p><strong>轨道范围：</strong>Agent 轨道聚焦 Agent 机制主干——运行时、上下文、工具、规划与治理；LLM、RAG 等专深内容不重复堆入本轨，而是通过模块内的「深潜桥」进入对应轨道。</p></div></div>
 
       <div className="overview-primer"><AgentPrimer /></div>
 
@@ -144,6 +147,7 @@ export function AgentOverview({ onOpenModule }: { onOpenModule: (id: ModuleId) =
         <div className="subsection-heading knowledge-map-heading"><span>按需要选择要深入的知识</span><small>从模型推理一直深入到生产运维</small></div>
         <KnowledgeMap track="agent" onOpenModule={onOpenModule} />
         <LearningPath track="agent" onOpenModule={onOpenModule} />
+        <AgentMasteryProgress onOpenModule={onOpenModule} />
         <div className="agent-lab-wrapper"><div className="subsection-heading"><span>先体验一个关键约束</span><small>上下文窗口决定模型这一轮到底能看见什么</small></div><ContextBudgetLab /></div>
         <div className="invariant-panel">
           <div className="invariant-title"><Icon name="shield" size={20} /><strong>不变量</strong><span>理解 Agent 时不能丢掉的约束</span></div>
@@ -210,7 +214,7 @@ export function AgentOverview({ onOpenModule }: { onOpenModule: (id: ModuleId) =
       <section id="boundary" data-section="7" className="learning-section">
         <SectionHeading number={7} title="边界" lead="知道它挡住了什么，才知道什么时候不能继续交给模型。" />
         <div className="boundary-grid"><article className="boundary-yes"><span className="card-label"><Icon name="check" size={16} /> 这条设计挡住了</span><ul><li>一次模型调用无法处理多步骤外部依赖</li><li>工具结果与后续建议之间缺少信息连接</li><li>运行过程不可见、无法判断是否真的执行</li><li>高风险动作绕过宿主权限直接发生</li></ul></article><article className="boundary-no"><span className="card-label"><Icon name="close" size={16} /> 这条设计没挡住</span><ul><li>模型一本正经地编造错误内容</li><li>资料或工具返回里藏着的恶意指令</li><li>没有防重复设计的操作在重试后执行多次</li><li>资料泄露、费用失控与多个 Agent 一起放大错误</li><li>缺少固定测试题时无法证明质量提升</li></ul></article></div>
-        <div className="stop-card"><div className="stop-top"><span><Icon name="check" size={17} /> Agent 全景已展开</span><small>{agentModules.length} 个依赖模块 · 完整状态与示例</small></div><h3>不止学会“让模型调用工具”，而是看懂怎样让行动可控、可验证、可恢复。</h3><p>每个模块都包含理念、设计、诞生动机、核心抽象、完整执行状态、可复现示例、代价与边界。</p><div className="stop-footer"><span>Agent 依赖图</span><strong>{agentModules.length} / {agentModules.length} 模块可用</strong><span>九条技术轨道均可独立深潜</span></div></div>
+        <div className="stop-card"><div className="stop-top"><span><Icon name="check" size={17} /> Agent 全景已展开</span><small>{agentModules.length} 个依赖模块 · 完整状态与示例</small></div><h3>不止学会“让模型调用工具”，而是看懂怎样让行动可控、可验证、可恢复。</h3><p>每个模块都包含七节正文、可复现的教学沙盘、沙盘→真实对照、可选深潜桥，以及独立于七节的掌握检查与回炉错题。通过检查只代表当前版本客观题已通过；真正的独立排障，仍要在带证据的真实实操中完成。</p><div className="stop-footer"><span>Agent 依赖图</span><strong>{agentModules.length} / {agentModules.length} 模块可用</strong><span>九条技术轨道均可独立深潜</span></div></div>
       </section>
 
       {/* 页脚只保留品牌、学习主张和当前轨道标识，不承载额外交互。 */}

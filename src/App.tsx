@@ -324,7 +324,7 @@ export default function App() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-kicker"><span>ROUND 01</span><i />机制优先学习法</div>
           <h1 id="hero-title">Docker：不是小虚拟机，<br /><em>是被内核收束的进程。</em></h1>
-          <p className="hero-lead">目标不是背命令，而是学完后能解释设计、预判状态与输出，只剩亲手实操。先问它要解决什么，再沿着一次真实运行，看文件、进程、网络与隔离如何一步步出现。</p>
+          <p className="hero-lead">目标不是背命令，而是能解释设计、推演状态与证据，再带着假设进入真实实操。先问它要解决什么，再沿着一次真实运行，看文件、进程、网络与隔离如何一步步出现。</p>
           <div className="hero-meta">
             <span><Icon name="play" size={14} /> 可播放机制图</span>
             <span><Icon name="layers" size={14} /> 7 个状态切片</span>

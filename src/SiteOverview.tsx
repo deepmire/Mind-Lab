@@ -90,7 +90,7 @@ export function SiteOverview({ onOpenTrack, onOpenModule }: { onOpenTrack: (trac
       <section className="hero site-hero" aria-labelledby="site-hero-title">
         <div className="hero-kicker"><span>START HERE</span><i />机制优先学习法</div>
         <h1 id="site-hero-title">不是背更多命令，<br /><em>而是看懂系统为什么这样运行。</em></h1>
-        <p className="hero-lead">心智实验室把 Docker、Kubernetes、Agent、RAG、Linux、计算机网络、MySQL、Redis 与大模型拆成可观察的机制、完整的状态变化和可复现的证据。默认你不懂任何前置知识，目标是学完一个模块后，只剩亲手实操。</p>
+        <p className="hero-lead">心智实验室把 Docker、Kubernetes、Agent、RAG、Linux、计算机网络、MySQL、Redis 与大模型拆成可观察的机制、完整的状态变化和可复现的证据。面向零基础：先给最小必要术语，再用可交互机制与可复现示例理解系统；读完用掌握检查验证，再带着证据进入真实实操。</p>
         <div className="hero-meta"><span><Icon name="layers" size={14} /> 2 类知识领域</span><span><Icon name="network" size={14} /> 9 个独立主题</span><span><Icon name="target" size={14} /> {modules.length} 个深潜模块</span><span><Icon name="terminal" size={14} /> 7 节统一结构</span></div>
         <div className="hero-actions"><button className="hero-cta" onClick={() => document.getElementById('site-philosophy')?.scrollIntoView({ behavior: 'smooth' })}>先看学习理念 <Icon name="arrow" size={17} /></button><button className="hero-path-cta" onClick={() => document.getElementById('site-intent')?.scrollIntoView({ behavior: 'smooth' })}>选择独立主题 <Icon name="network" size={16} /></button></div>
         <div className="hero-aside" aria-label="学习闭环"><span className="aside-label">LEARNING LOOP</span>{[['01', '意图', '它为什么存在'], ['02', '机制', '内部怎样变化'], ['03', '证据', '如何验证与排障']].map(([number, title, text]) => <div key={number}><span>{number}</span><p><strong>{title}</strong><small>{text}</small></p></div>)}</div>
@@ -99,7 +99,7 @@ export function SiteOverview({ onOpenTrack, onOpenModule }: { onOpenTrack: (trac
 
       <section id="site-philosophy" data-section="1" className="learning-section">
         <SectionHeading number={1} title="理念" lead="先把“记住一个名词”和“真正理解一个系统”分开。" />
-        <div className="thesis-card"><span className="thesis-mark">“</span><p>让一个零基础读者，在读完一个模块后能够<strong>解释设计、预判状态、识别证据，并独立排障</strong>。</p></div>
+        <div className="thesis-card"><span className="thesis-mark">“</span><p>让一个零基础读者，在读完一个模块并完成掌握检查后，能够<strong>解释设计、预判状态、识别证据，并为独立排障建立证据框架</strong>；真正的排障能力仍要在真实实操中验证。</p></div>
         <div className="two-column philosophy-grid">
           <article className="idea-card positive"><span className="card-label"><Icon name="check" size={16} /> 它要解决</span><h3>把散落在命令、源码和运维经验里的机制，组织成可以逐步推演的学习路径。</h3><p>很多知识看似已经“听过”，但一到故障现场就分不清对象状态、进程状态、网络路径和真实响应。这里用意图、机制、状态和证据把认知缺口补完整。</p><div className="idea-result"><span>输入</span><strong>零基础问题</strong><Icon name="arrow" size={15} /><span>输出</span><strong>可验证的理解</strong></div></article>
           <article className="idea-card negative"><span className="card-label"><Icon name="close" size={16} /> 它拒绝</span><h3>不用术语堆砌制造“已经学会”的错觉，也不把命令成功当成系统健康。</h3><p>功能清单不能替代机制；一次 apply、一条 curl 或一个 Running 状态都可能只是中间证据。课程会显式讲清失败分支、设计代价和不能解决的问题。</p><div className="idea-result muted"><span>不是</span><strong>命令速查表</strong><span>不是</span><strong>概念词典</strong></div></article>
@@ -132,7 +132,7 @@ export function SiteOverview({ onOpenTrack, onOpenModule }: { onOpenTrack: (trac
         <div className="path-summary site-route-note"><Icon name="target" size={17} /><p><strong>按问题选择，而不是按固定顺序：</strong>想理解进程与镜像隔离，从 Docker 开始；想理解声明、调度与持续纠偏，从 Kubernetes 开始；想理解上下文、工具与行动循环，从 Agent 开始；想理解资料怎样变成有依据的答案，从 RAG 开始；想理解操作系统怎样运行程序和管理资源，从 Linux 开始；想理解数据怎样跨网络寻址、传输和到达应用，从计算机网络开始；想理解一条 SQL 怎样执行并保持事务一致，从 MySQL 开始；想理解内存键值怎样过期、恢复与扩展，从 Redis 开始；想理解文字怎样变成 Token、模型怎样训练与生成回答，从大模型开始。每个主题内部都有独立的最佳学习路径。</p></div>
       </section>
 
-      <footer className="page-footer"><div><Icon name="layers" size={22} /><span>心智实验室</span></div><p>从零基础概念，到只剩亲手实操。</p><span>START HERE / MECHANISM ATLAS</span></footer>
+      <footer className="page-footer"><div><Icon name="layers" size={22} /><span>心智实验室</span></div><p>从零基础概念，到带着证据去实操。</p><span>START HERE / MECHANISM ATLAS</span></footer>
     </>
   )
 }

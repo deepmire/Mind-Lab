@@ -4,7 +4,13 @@
  */
 import { useEffect, useState } from 'react'
 import { AgentPrimer } from './AgentPrimer'
+import { AgentPatches, DeepDiveBridges, EvidenceBadge, RealityGapCard } from './AgentEnhancements'
 import { AgentLoopLab } from './AgentLoopLab'
+import { AgentMasteryChip, AgentMasterySection } from './AgentMastery'
+import { AgentMechanismLab } from './AgentMechanismLab'
+import { agentLabSpecs } from './agentLabSpecs'
+import { agentMasteryBanks } from './knowledgeAgentMastery'
+import { agentBridges, agentPatches, agentRealityGaps } from './knowledgeAgentEnhancements'
 import { CgroupLab } from './CgroupLab'
 import { ContextBudgetLab } from './ContextBudgetLab'
 import { ImageLayerAnatomy } from './ImageLayerAnatomy'
@@ -21,6 +27,9 @@ import { RagPipelineLab } from './RagPipelineLab'
 import { RedisLifecycleLab } from './RedisLifecycleLab'
 import { SectionHeading } from './SectionHeading'
 import { LinuxPrimer, MysqlPrimer, NetworkPrimer, RagPrimer, RedisPrimer } from './TopicPrimer'
+
+/** Agent 掌握包按模块 id 建立 O(1) 查询，其他轨道不受影响。 */
+const agentMasteryByModule = new Map(agentMasteryBanks.map((bank) => [bank.moduleId, bank]))
 
 /**
  * 代表路径播放器。
@@ -181,6 +190,12 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
   const prefix = `module-${module.id}`
   const track: TrackId = module.track ?? 'docker'
   const trackName = topicMap[track].title
+  const isAgent = track === 'agent'
+  const masteryBank = isAgent ? agentMasteryByModule.get(module.id) : undefined
+  const realityGap = isAgent ? agentRealityGaps[module.id] : undefined
+  const bridges = isAgent ? agentBridges[module.id] : undefined
+  const patches = isAgent ? agentPatches[module.id] : undefined
+  const labSpec = isAgent ? agentLabSpecs[module.id] : undefined
 
   return (
     <div className="module-view">
@@ -189,13 +204,14 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
         <div className="module-hero-kicker"><span>深入学习</span><i />{module.group}<i />完整模块</div>
         <div className="module-hero-main"><div><h1>{module.title}</h1>{track !== 'agent' && track !== 'rag' && track !== 'linux' && track !== 'network' && track !== 'mysql' && track !== 'redis' && track !== 'llm' && <span className="module-english">{module.english}</span>}<p>{module.summary}</p></div><div className="module-hero-icon"><Icon name={module.icon} size={54} /></div></div>
         <div className="module-breadcrumb"><span>{module.dependencies.length ? '建议先了解' : '开始要求'}</span>{module.dependencies.length ? module.dependencies.map((id) => <button key={id} onClick={() => onOpenModule(id)}>{moduleMap[id].title}<Icon name="chevron" size={12} /></button>) : <small>无需前置模块；本页会用具体场景解释每个新词</small>}</div>
-        <div className="learning-loop" aria-label="学习闭环">
-          <span className="learning-loop-label">学完标准</span>
+        <div className="learning-loop" aria-label="模块学习目标">
+          <span className="learning-loop-label">模块目标</span>
           <div><b>01</b><span><strong>解释设计</strong><small>它为什么存在</small></span></div>
           <div><b>02</b><span><strong>看懂状态</strong><small>内部如何变化</small></span></div>
-          <div><b>03</b><span><strong>预判证据</strong><small>命令会返回什么</small></span></div>
-          <div><b>04</b><span><strong>只剩实操</strong><small>自己验证与排障</small></span></div>
+          <div><b>03</b><span><strong>预判证据</strong><small>证据说明什么</small></span></div>
+          <div><b>04</b><span><strong>进入实操</strong><small>用真实环境验证</small></span></div>
         </div>
+        {masteryBank && <AgentMasteryChip bank={masteryBank} />}
       </section>
 
       {track === 'agent' && <AgentPrimer />}
@@ -221,6 +237,8 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
         <div className="module-abstractions">{module.design.abstractions.map((item, index) => <article key={item.name}><span>{String(index + 1).padStart(2, '0')}</span><h3>{item.name}</h3><p>{item.role}</p></article>)}</div>
         <div className="module-principles"><div className="invariant-title"><Icon name="shield" size={20} /><strong>必须守住的规则</strong><span>换一种实现也不能丢掉的约束</span></div><ol>{module.design.principles.map((principle, index) => <li key={principle}><span>{String(index + 1).padStart(2, '0')}</span><p>{principle}</p></li>)}</ol></div>
         <div className="history-panel"><div className="subsection-heading"><span>它怎样诞生</span><small>历史不是年表，而是每一次设计被什么问题推动</small></div><div className="history-timeline">{module.design.history.map((item) => <article key={`${item.when}-${item.what}`}><span>{item.when}</span><div><h3>{item.what}</h3><p>{item.why}</p></div></article>)}</div></div>
+        {patches && <AgentPatches patches={patches} />}
+        {bridges && <DeepDiveBridges bridges={bridges} onOpenModule={onOpenModule} />}
         {(module.id === 'image-build' || module.id === 'filesystem') && <ImageLayerAnatomy />}
       </section>
 
@@ -234,6 +252,7 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
         <div className="path-intent"><span>意图</span><p>{module.path.intent}</p></div>
         <p className="environment-note">{module.path.environment}</p>
         <ModulePlayer module={module} />
+        {labSpec && <div className="agent-lab-wrapper"><AgentMechanismLab key={labSpec.id} spec={labSpec} /></div>}
         {module.id === 'agent-loop' && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>切换场景，观察循环的真实状态</span><small>重点对照模型提案、宿主执行与审计事实</small></div><AgentLoopLab /></div>}
         {(module.id === 'context-window' || module.id === 'context-memory') && <div className="agent-lab-wrapper"><div className="subsection-heading"><span>亲手改变上下文预算</span><small>观察窗口、输出预留与裁剪顺序</small></div><ContextBudgetLab /></div>}
         {module.id === 'cgroup-v2' && <div className="cgroup-lab-wrapper"><div className="subsection-heading"><span>亲手改变限制，观察内核状态</span><small>选择负载、拖动上限、逐步执行</small></div><CgroupLab /></div>}
@@ -254,10 +273,12 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
       <section id={`${prefix}-example`} data-section="6" className="learning-section">
         <SectionHeading number={6} title="示例" lead={module.example.intent} />
         <div className="module-example-head"><div><span className="eyebrow">完整示例</span><h3>{module.example.title}</h3></div>{module.example.safety && <span className="safety-badge"><Icon name="shield" size={14} />{module.example.safety}</span>}</div>
+        {isAgent && <div className="example-evidence-row"><EvidenceBadge kind="sandbox" /><EvidenceBadge kind="script" /><span className="example-evidence-note">下方脚本可复现教学沙盘；真实系统差异与可选实验见「沙盘 → 真实」对照。</span></div>}
         <div className="example-reading-order"><span>先看机制图</span><Icon name="arrow" size={13} /><span>一次只做一个步骤</span><Icon name="arrow" size={13} /><span>按需展开命令与输出</span><Icon name="arrow" size={13} /><span>用验收点排障</span></div>
         <ExampleBriefing example={module.example} />
         <MechanismDiagram diagram={module.example.diagram} />
         <GuidedExample key={module.id} example={module.example} checkpointId={`${prefix}-example-checkpoints`} />
+        {realityGap && <RealityGapCard gap={realityGap} />}
         <div className="checkpoint-panel" id={`${prefix}-example-checkpoints`}><div><Icon name="check" size={18} /><strong>完整演示的验收点</strong><small>输出不符时，从这里反向定位机制</small></div><ul>{module.example.checkpoints.map((checkpoint) => <li key={checkpoint}><span><Icon name="check" size={12} /></span>{checkpoint}</li>)}</ul></div>
       </section>
 
@@ -265,6 +286,12 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
         <SectionHeading number={7} title="边界" lead="知道它挡住了什么，才知道什么时候必须换另一层设计。" />
         <div className="boundary-grid"><article className="boundary-yes"><span className="card-label"><Icon name="check" size={16} /> 这条设计挡住了</span><ul>{module.boundaries.blocks.map((item) => <li key={item}>{item}</li>)}</ul></article><article className="boundary-no"><span className="card-label"><Icon name="close" size={16} /> 这条设计没挡住</span><ul>{module.boundaries.notBlocks.map((item) => <li key={item}>{item}</li>)}</ul></article></div>
       </section>
+
+      {masteryBank && (
+        <section id={`${prefix}-mastery`} className="learning-section agent-mastery-section">
+          <AgentMasterySection key={masteryBank.moduleId} bank={masteryBank} />
+        </section>
+      )}
     </div>
   )
 }
