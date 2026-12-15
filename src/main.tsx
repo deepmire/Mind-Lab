@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
+import './visual-refresh.css'
 
 // HTML 模板保证 #root 存在，因此非空断言只表达静态入口契约；渲染必须且只能建立一棵根树。
 createRoot(document.getElementById('root')!).render(
