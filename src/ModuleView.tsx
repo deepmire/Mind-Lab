@@ -26,7 +26,7 @@ import { NetworkPacketLab } from './NetworkPacketLab'
 import { RagPipelineLab } from './RagPipelineLab'
 import { RedisLifecycleLab } from './RedisLifecycleLab'
 import { SectionHeading } from './SectionHeading'
-import { LinuxPrimer, MysqlPrimer, NetworkPrimer, RagPrimer, RedisPrimer } from './TopicPrimer'
+import { DockerPrimer, LinuxPrimer, MysqlPrimer, NetworkPrimer, RagPrimer, RedisPrimer } from './TopicPrimer'
 
 /** Agent 掌握包按模块 id 建立 O(1) 查询，其他轨道不受影响。 */
 const agentMasteryByModule = new Map(agentMasteryBanks.map((bank) => [bank.moduleId, bank]))
@@ -214,6 +214,7 @@ export function ModuleView({ module, onOpenModule, onBack }: { module: Knowledge
         {masteryBank && <AgentMasteryChip bank={masteryBank} />}
       </section>
 
+      {track === 'docker' && <DockerPrimer />}
       {track === 'agent' && <AgentPrimer />}
       {track === 'rag' && <RagPrimer />}
       {track === 'linux' && <LinuxPrimer />}

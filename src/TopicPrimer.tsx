@@ -29,6 +29,26 @@ export function TopicPrimer({ title, intro, items }: { title: string; intro: str
   )
 }
 
+/** Docker 主题的共享前置概念；先分清引擎套件、客户端、API、守护进程与运行时，再进入各模块。 */
+export function DockerPrimer() {
+  return (
+    <TopicPrimer
+      title="Docker 零基础导读"
+      intro="先把镜像、容器、CLI、API、dockerd、containerd 与 runc 分清，再看一次 docker run 怎样把它们串起来。"
+      items={[
+        { term: '镜像', english: 'Image', meaning: '由只读文件层与启动元数据组成的模板，保存在本地或镜像仓库中；它本身不会运行。', why: '容器从镜像获得起始文件系统与默认启动方式；一个镜像可以启动多个互不影响的容器。' },
+        { term: '容器', english: 'Container', meaning: '镜像的一次运行实例，拥有自己的 ID、状态和可写层。', why: '容器的状态如 created、running、exited 描述的是这次实例；删除容器不会删除镜像。' },
+        { term: 'Docker Engine', english: 'Engine', meaning: '整套引擎套件：Docker CLI、REST API、守护进程 dockerd 以及 containerd/runc 等运行时集成。', why: '它是一个系统而不是一个单独进程；排障时要分清问题出在 CLI、API、dockerd 还是运行时。' },
+        { term: 'Docker CLI', english: 'CLI', meaning: '你输入的 docker 命令程序：解析参数、必要时拉取镜像、向 API 发 HTTP 请求并显示结果。', why: 'CLI 自己不创建容器进程；换用 SDK 或 curl 调用同一 API，也能操作容器。' },
+        { term: 'Docker API', english: 'Engine API', meaning: 'dockerd 在 Unix socket（默认 /var/run/docker.sock）上暴露的 HTTP/JSON 接口，例如 POST /containers/create 与 POST /containers/{id}/start。', why: '它是 CLI、SDK、curl 与控制面之间的契约；请求只表达意图，由 dockerd 校验后改变对象状态。' },
+        { term: 'dockerd / daemon', english: 'Docker Daemon', meaning: '常驻后台的守护进程，也是 API 服务端：监听 socket、维护镜像/容器/网络/卷对象，并把执行工作交给 containerd。', why: '真正接收请求并改变宿主机状态的是它；dockerd 与 Docker socket 通常是高权限入口。' },
+        { term: 'containerd 与 runc', english: 'Runtime', meaning: 'containerd 是生命周期与快照管理器，负责 rootfs 快照、task 和 shim；runc 是 OCI 运行时，调用内核 namespace、cgroup 与 mount 等机制创建真正进程。', why: 'dockerd 负责协调而不是直接调用所有内核细节；create 与 start 由运行时分成两步完成。' },
+        { term: '对象与状态', english: 'Object / State', meaning: 'Docker 把容器、镜像、网络、卷都保存为带 ID 的对象；容器常见状态有 created、running、exited、dead。', why: '命令只是触发状态迁移的入口；exited 后对象仍然存在，直到执行 docker rm 才被删除并释放可写层。' },
+      ]}
+    />
+  )
+}
+
 /** RAG 主题的共享前置概念；不要求读者先学 Agent，模型与资料库都从本页重新解释。 */
 export function RagPrimer() {
   return (
