@@ -7,7 +7,7 @@ import type { KnowledgeModule } from './knowledgeTypes'
 /**
  * 导出宿主系统模块数组，供全站知识索引与详情页消费。
  * 无函数输入；输出为 KnowledgeModule[]。模块数组顺序用于教学分组，依赖图必须从 dependencies 字段读取。
- * 不变量：文件系统、网络等宿主机制与 Docker 产品能力分别描述；示例默认使用一次性实验环境。
+ * 不变量：dependencies 只指向学习路径中更早的模块，dependents 由全站聚合器反向计算；示例默认使用一次性实验环境。
  */
 export const systemModules: KnowledgeModule[] = [
   // 根文件系统机制：解释共享 lower、私有 upper、copy-up 与 whiteout，明确“容器内写入”不等于持久化。
@@ -18,8 +18,8 @@ export const systemModules: KnowledgeModule[] = [
     summary: '容器根文件系统不是打包文件，而是 Linux VFS 中由挂载、联合文件系统与可写层共同组成的视图。',
     icon: 'layers',
     group: '宿主系统',
-    dependencies: ['namespaces', 'process-model', 'image-build'],
-    dependents: ['oci-runtime', 'storage', 'docker-engine'],
+    dependencies: ['image-build'],
+    dependents: [],
     philosophy: {
       problem: '应用需要看到熟悉的 /etc、/usr、/var，但多个容器必须共享镜像内容，同时保留各自可写状态。',
       rejects: 'overlayfs 不是容器隔离本身，不自动提供持久化，也不保证写放大与语义对所有应用透明。',
@@ -121,8 +121,8 @@ export const systemModules: KnowledgeModule[] = [
     summary: '存储把“需要跨容器存活的数据”从可丢弃的 upper 中分离出来，并明确挂载来源、权限与生命周期。',
     icon: 'layers',
     group: '宿主系统',
-    dependencies: ['filesystem', 'namespaces', 'security'],
-    dependents: ['docker-engine', 'compose', 'orchestration-boundary'],
+    dependencies: ['filesystem'],
+    dependents: [],
     philosophy: {
       problem: '容器可以随时删除重建，但数据库、上传文件与状态必须拥有比容器更长的生命周期。',
       rejects: 'Volume 不是自动备份，不是网络文件系统，也不自动解决并发写、权限与迁移。',
@@ -225,8 +225,8 @@ export const systemModules: KnowledgeModule[] = [
     summary: '容器网络是内核网络命名空间、虚拟设备、路由、转发与地址转换共同构成的可编程数据路径。',
     icon: 'network',
     group: '宿主系统',
-    dependencies: ['namespaces', 'process-model', 'security'],
-    dependents: ['oci-runtime', 'docker-engine', 'compose', 'orchestration-boundary'],
+    dependencies: ['namespaces', 'process-model'],
+    dependents: [],
     philosophy: {
       problem: '容器需要像独立主机一样拥有地址、接口、路由与端口，同时还要与宿主机、其他容器和外部网络通信。',
       rejects: '端口发布不等于应用监听，网络连通不等于 DNS、TLS、策略与故障隔离都正确。',
@@ -340,7 +340,7 @@ export const systemModules: KnowledgeModule[] = [
     icon: 'shield',
     group: '宿主系统',
     dependencies: ['namespaces', 'cgroup-v2', 'process-model', 'network', 'docker-engine'],
-    dependents: ['compose', 'orchestration-boundary'],
+    dependents: [],
     philosophy: {
       problem: '共享内核让容器必须限制应用能看到的资源、能执行的系统调用与能拥有的权限，同时让管理员保留可运维性。',
       rejects: '容器不是天然安全沙箱；默认配置不是最小权限证明，镜像签名也不是漏洞扫描。',
@@ -450,7 +450,7 @@ export const systemModules: KnowledgeModule[] = [
     icon: 'terminal',
     group: '观测与协作',
     dependencies: ['docker-engine', 'process-model', 'cgroup-v2', 'network'],
-    dependents: ['compose', 'orchestration-boundary'],
+    dependents: [],
     philosophy: {
       problem: '容器短暂、可替换、多层协作，传统登录机器看日志的方式不足以回答“为什么失败、何时开始、影响谁”。',
       rejects: '日志不是指标，指标不是链路，docker ps 不是完整健康证明；采样也不等于完整记录。',
@@ -555,7 +555,7 @@ export const systemModules: KnowledgeModule[] = [
     icon: 'network',
     group: '观测与协作',
     dependencies: ['docker-engine', 'network', 'storage', 'observability'],
-    dependents: ['orchestration-boundary'],
+    dependents: [],
     philosophy: {
       problem: '一个应用通常需要 Web、数据库、缓存等多个进程；逐个 docker run 难以复现、共享配置与管理生命周期。',
       rejects: 'Compose 不是多主机调度器，depends_on 不是业务健康保证，up 也不是生产高可用方案。',

@@ -110,6 +110,7 @@ npm run preview
 - `npm run build`：先运行 TypeScript 严格检查，再生成 `dist/`。
 - `npm run preview`：预览生产构建，默认地址是 `http://127.0.0.1:4173`。
 - `npm run check:agent`：校验 Agent 2.0 内容（16 个掌握包 / 80 道客观题、16 张真实对照卡、13 个通用机制实验与关键口径）。
+- `npm run check:paths`：校验九条主题轨道的学习路径覆盖、依赖先后顺序与 `dependents` 对称性，确保「建议先了解」不会指向学习路径更靠后的模块；`npm run build` 会自动执行这项检查。
 
 ### GitHub Pages 部署
 

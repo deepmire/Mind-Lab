@@ -7,7 +7,7 @@ import type { KnowledgeModule } from './knowledgeTypes'
 /**
  * 导出 Docker 核心模块数组，供 knowledge.ts 汇总、知识地图与课程详情按 id 消费。
  * 无函数输入；输出为 KnowledgeModule[]。数组顺序服务课程组织，真实先后关系仍由各模块 dependencies 表达。
- * 不变量：id 必须与 ModuleId 一致，dependents 应与依赖方的 dependencies 在汇总层形成对应关系。
+ * 不变量：id 必须与 ModuleId 一致；dependencies 只指向学习路径中更早的模块，dependents 由全站聚合器反向计算。
  */
 export const coreModules: KnowledgeModule[] = [
   // 控制面入口：说明 CLI、API、dockerd、containerd 与运行时的职责分层，并把 Docker socket 标为高权限边界。
@@ -18,8 +18,8 @@ export const coreModules: KnowledgeModule[] = [
     summary: 'Docker 的控制面：接收意图，协调镜像、网络、存储与容器生命周期，但把真正的进程创建交给运行时。',
     icon: 'box',
     group: '控制平面',
-    dependencies: ['image-build', 'registry', 'oci-runtime', 'network', 'storage', 'security'],
-    dependents: ['compose', 'orchestration-boundary', 'observability'],
+    dependencies: [],
+    dependents: [],
     philosophy: {
       problem: '用户需要一个稳定入口来重复完成“找镜像、准备文件系统、连接网络、启动进程、观察状态”，而不是每次手写几十条内核与文件操作。',
       rejects: 'Engine 不亲自虚拟化 CPU，不把容器进程藏在独立内核里，也不把“能启动”等同于“已经安全、可长期运行”。',
@@ -118,8 +118,8 @@ export const coreModules: KnowledgeModule[] = [
     summary: '镜像是可分发的只读制品；Dockerfile 是配方，BuildKit 把配方编译为内容寻址的层与清单。',
     icon: 'layers',
     group: '构建与分发',
-    dependencies: ['filesystem', 'registry', 'security'],
-    dependents: ['docker-engine', 'oci-runtime'],
+    dependencies: ['docker-engine'],
+    dependents: [],
     philosophy: {
       problem: '团队需要一种可重复、可缓存、可传输的方式来描述应用及其依赖，而不是把构建过程写在个人机器上。',
       rejects: '镜像不是运行中的容器，不是完整虚拟机，也不是“构建成功就永远没有漏洞”的证明。',
@@ -223,8 +223,8 @@ export const coreModules: KnowledgeModule[] = [
     summary: '仓库用 HTTP API 分发 manifest 与 blob，用摘要验证内容，用 tag 提供人类可读的引用。',
     icon: 'box',
     group: '构建与分发',
-    dependencies: ['image-build', 'network', 'security'],
-    dependents: ['docker-engine', 'compose'],
+    dependencies: ['image-build'],
+    dependents: [],
     philosophy: {
       problem: '镜像要在开发机、CI、仓库与生产主机之间流动，必须解决寻址、鉴权、并发拉取、缓存与完整性验证。',
       rejects: 'Tag 不是版本锁定，仓库不是安全保险箱，能拉取也不代表内容可信。',
@@ -327,7 +327,7 @@ export const coreModules: KnowledgeModule[] = [
     icon: 'code',
     group: '运行时',
     dependencies: ['process-model', 'namespaces', 'cgroup-v2', 'filesystem', 'network'],
-    dependents: ['docker-engine'],
+    dependents: [],
     philosophy: {
       problem: '不同项目都需要“根据规格创建容器”，如果格式与执行逻辑绑死，替换运行时、迁移平台与互操作都会非常困难。',
       rejects: 'OCI 不规定 Dockerfile 怎么写，不实现镜像仓库，也不保证某个 runtime spec 天然安全。',
@@ -428,8 +428,8 @@ export const coreModules: KnowledgeModule[] = [
     summary: '容器不是进程之外的东西；它是一个受 namespace、cgroup 与文件系统视图约束的普通 Linux 进程树。',
     icon: 'terminal',
     group: '运行时',
-    dependencies: ['namespaces', 'cgroup-v2'],
-    dependents: ['oci-runtime', 'docker-engine', 'observability'],
+    dependencies: [],
+    dependents: [],
     philosophy: {
       problem: '操作系统必须同时管理程序执行、资源归属、父子关系、退出与通知；容器只是在这套模型上重新划定边界。',
       rejects: '进程不等于程序文件，PID 不等于全局永久身份，容器里的 PID 1 也不自动等于完整 init 系统。',
@@ -531,8 +531,8 @@ export const coreModules: KnowledgeModule[] = [
     summary: 'Namespace 把内核资源划成不同视图，让进程看到有限的 PID、挂载、网络、用户等空间。',
     icon: 'shield',
     group: '运行时',
-    dependencies: ['process-model', 'network', 'filesystem', 'cgroup-v2'],
-    dependents: ['oci-runtime', 'docker-engine', 'security'],
+    dependencies: ['process-model', 'filesystem'],
+    dependents: [],
     philosophy: {
       problem: '同一内核上运行多个互不信任的工作负载，需要让它们不能随意看到或修改彼此的资源，同时避免复制整套内核。',
       rejects: 'Namespace 不是资源上限，不是完整安全沙箱，也不隔离共享内核漏洞。',
@@ -634,7 +634,7 @@ export const coreModules: KnowledgeModule[] = [
     icon: 'shield',
     group: '运行时',
     dependencies: ['process-model', 'namespaces'],
-    dependents: ['oci-runtime', 'docker-engine', 'security', 'orchestration-boundary'],
+    dependents: [],
     philosophy: {
       problem: '多个进程共享 CPU、内存与 PID 等有限资源时，系统需要知道“谁用了多少”，并能在不杀死整个宿主机的前提下限制某个工作负载。',
       rejects: 'cgroup 不提供文件系统、网络或安全隔离；它不决定调度策略的最终目标，也不保证限制等于良好性能。',
