@@ -60,8 +60,8 @@ export const systemModules: KnowledgeModule[] = [
       environment: 'rootful Linux，overlay2 驱动。',
       steps: [
         { title: '镜像层以 tar diff 保存', description: '构建产生的每层是相对父层的文件变化，按摘要保存；config 记录层顺序。解包后的层目录此时还不是容器根目录。', terms: [{ name: 'Tar diff', definition: '用 tar 包表达新增、修改、删除及元数据变化的镜像层格式。' }], state: '只读层内容完整。' },
-        { title: 'Snapshot 创建 upper 与 work', description: 'containerd snapshotter 为容器准备私有 upper 与 overlayfs 工作目录，并把镜像层目录引用为 lower。', terms: [{ name: 'Workdir', definition: 'overlayfs 用于原子完成 copy-up 等操作的工作目录。' }], state: '私有可写层存在。' },
-        { title: '在 mount namespace 中挂载 merged', description: 'runtime 建立 rootfs 挂载，并配置 /proc、/dev、/sys 等必要挂载与传播属性。', terms: [{ name: 'Pivot root', definition: '把新根目录切换为进程根，并处理旧根挂载的运行时操作。' }], state: '容器进程看到统一根目录。' },
+        { title: 'Snapshot 创建 upper 与 work', description: 'dockerd 把启动请求交给 containerd 后，containerd 的快照器（snapshotter）为容器准备私有 upper 与 overlayfs 工作目录，并把镜像层目录引用为 lower。', terms: [{ name: 'containerd 快照器', definition: 'containerd 中负责把只读镜像层与可写层组织成容器 rootfs 的组件；它不是独立内核或容器运行时。' }, { name: 'Workdir', definition: 'overlayfs 用于原子完成 copy-up 等操作的工作目录。' }], state: '私有可写层存在。' },
+        { title: '在 mount namespace 中挂载 merged', description: '容器运行时 runc 在 mount namespace 中建立 rootfs 挂载，并配置 /proc、/dev、/sys 等必要挂载与传播属性。', terms: [{ name: 'Pivot root', definition: '把新根目录切换为进程根，并处理旧根挂载的运行时操作。' }], state: '容器进程看到统一根目录。' },
         { title: '写已有文件触发 copy-up', description: 'overlayfs 先把下层文件的完整内容与必要元数据复制成 upper 中的新版本，再修改 upper；不是只把改动块写回原层。', terms: [{ name: 'Copy-up', definition: '把 lower 中文件的完整新版本提升到 upper，后续写入只影响 upper。' }], state: 'lower 不变，merged 显示 upper 版本。' },
         { title: '删除路径创建 whiteout', description: '删除 lower 中的文件时不在 lower 执行删除，而是在 upper 放置 whiteout；merged 隐藏该路径。只有删除 upper 自己的文件才直接移除它。', terms: [{ name: 'Whiteout', definition: 'upper 中的特殊标记，用于遮蔽对应 lower 文件或目录。' }], state: '应用看不到该路径，lower 仍完整。' },
       ],
@@ -162,8 +162,8 @@ export const systemModules: KnowledgeModule[] = [
       environment: '本地 local volume driver。',
       steps: [
         { title: '创建卷对象', description: 'Docker 在 /var/lib/docker/volumes 下建立受管理目录；用户通过名称引用，而不是硬编码路径。', terms: [{ name: 'Local volume', definition: '存储在宿主机本地文件系统中的 Docker 管理卷。' }], state: '卷存在，尚未挂载。' },
-        { title: '容器创建时解析 mount', description: 'Engine 把卷来源与容器目标路径解析为 mount 配置，并检查是否存在、是否只读。', terms: [{ name: 'Mountpoint', definition: '容器内被挂载覆盖的目标路径。' }], state: '挂载关系已声明。' },
-        { title: 'runtime 在 rootfs 上覆盖挂载', description: 'namespace 与 mount 配置使卷目录覆盖容器内目标路径；目标原内容只是不可见，并不会复制进卷，也不会与卷内容合并。读写直接进入卷，不进入 upper。', terms: [{ name: 'Mount coverage', definition: '挂载后只看到新挂载内容，不自动与原目录合并。' }], state: '应用写入卷。' },
+        { title: '容器创建时解析 mount', description: 'dockerd（Docker 守护进程）在创建容器时把卷来源与容器目标路径解析为 mount 配置，并检查卷是否存在、是否只读。', terms: [{ name: 'Mountpoint', definition: '容器内被挂载覆盖的目标路径。' }], state: '挂载关系已声明。' },
+        { title: '容器运行时在 rootfs 上覆盖挂载', description: 'runc 在启动容器时按 mount 配置使卷目录覆盖容器内目标路径；目标原内容只是不可见，并不会复制进卷，也不会与卷内容合并。读写直接进入卷，不进入 upper。', terms: [{ name: 'Mount coverage', definition: '挂载后只看到新挂载内容，不自动与原目录合并。' }], state: '应用写入卷。' },
         { title: '删除并重建容器', description: '容器与 upper 被删除，named volume 仍保留；新容器再次按名称挂载即可读取数据。普通 docker rm 也不删除 anonymous volume，docker rm -v 才清理未被引用的匿名卷。', terms: [{ name: 'Anonymous volume', definition: 'Docker 自动生成名称的卷；无名称但仍有独立生命周期，可被其他容器重新挂载。' }], state: '数据生命周期跨容器延续。' },
       ],
       stateTable: {
@@ -202,11 +202,11 @@ export const systemModules: KnowledgeModule[] = [
         footnote: '匿名卷也有独立生命周期；普通 docker rm 不会删除它，docker rm -v 才清理未被引用的匿名卷。',
       },
       commands: [
-        { title: '创建命名卷并写入数据', command: 'docker volume create demo-data\ndocker run --name writer --mount type=volume,src=demo-data,dst=/data alpine sh -c \'echo persisted > /data/state.txt\'', output: 'demo-data\n5a2f8c1d7b9e4a603f1c2d8e7b6a5940c3d2e1f8a7b6c5d4e3f2a1b0c9d8e7f6', note: '第一行是卷名，第二行是容器 ID（示意）；写入发生在卷中。' },
+        { title: '创建命名卷并写入数据', command: 'docker volume create demo-data\ndocker run -d --name writer --mount type=volume,src=demo-data,dst=/data alpine sh -c \'echo persisted > /data/state.txt\'', output: 'demo-data\n5a2f8c1d7b9e4a603f1c2d8e7b6a5940c3d2e1f8a7b6c5d4e3f2a1b0c9d8e7f6', note: '第一行是 docker volume create 返回的卷名，第二行是 docker run -d 返回的容器 ID（示意）；写入发生在卷中。' },
         { title: '删除容器后重新挂载读取', command: 'docker rm -f writer\ndocker run --rm --mount type=volume,src=demo-data,dst=/data alpine cat /data/state.txt', output: 'writer\npersisted', note: '容器被删除，但 named volume 默认保留，因此新容器读到 persisted。' },
         { title: '查看卷的驱动与宿主机位置', command: 'docker volume inspect demo-data', output: '[\n  {\n    "CreatedAt": "2026-11-10T08:30:00Z",\n    "Driver": "local",\n    "Labels": {},\n    "Mountpoint": "/var/lib/docker/volumes/demo-data/_data",\n    "Name": "demo-data",\n    "Options": {},\n    "Scope": "local"\n  }\n]', note: '时间与路径均为示意；Mountpoint 用于宿主机排障，不应写进容器配置。' },
         { title: '用空卷覆盖 nginx 原目录', command: 'docker volume create demo-cover\ndocker run -d --name cover --mount type=volume,src=demo-cover,dst=/usr/share/nginx/html nginx:1.27\ndocker exec cover sh -c \'echo "index exists: $(test -e /usr/share/nginx/html/index.html && echo yes || echo no)"\'', output: 'demo-cover\n8b7d6c5f4e3a291807162534a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f\nindex exists: no', note: '卷名、容器 ID（示意）；空卷覆盖后看不到镜像 index.html，证明挂载不合并原目录。' },
-        { title: '验证普通删除保留匿名卷', command: 'docker run --name anon-demo -v /data alpine sh -c \'echo keep > /data/state.txt\'\nvol=$(docker inspect -f \'{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}\' anon-demo)\nprintf \'anonymous volume: %s\\n\' "$vol"\ndocker rm anon-demo\ndocker run --rm --mount type=volume,src="$vol",dst=/data alpine cat /data/state.txt\ndocker volume rm "$vol"', output: '1c3e5a7b9d2f4680c6a1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3fa\nanonymous volume: 1c3e5a7b9d2f4680c6a1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3fa\nanon-demo\nkeep\n1c3e5a7b9d2f4680c6a1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3fa', note: '容器 ID 与自动卷名均为示意；普通 docker rm 后匿名卷仍在，最后一行是确认数据无用后显式清理该卷。' },
+        { title: '验证普通删除保留匿名卷', command: 'docker run --name anon-demo -v /data alpine sh -c \'echo keep > /data/state.txt\'\nvol=$(docker inspect -f \'{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}\' anon-demo)\nprintf \'anonymous volume: %s\\n\' "$vol"\ndocker rm anon-demo\ndocker run --rm --mount type=volume,src="$vol",dst=/data alpine cat /data/state.txt\ndocker volume rm "$vol"', output: 'anonymous volume: 1c3e5a7b9d2f4680c6a1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3fa\nanon-demo\nkeep\n1c3e5a7b9d2f4680c6a1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3fa', note: '第一行是卷名（示意），第二行是 docker rm 输出；普通 docker rm 后匿名卷仍在，最后一行是确认数据无用后显式清理该卷。' },
         { title: '清理容器与实验卷', command: 'docker rm -f cover\ndocker volume rm demo-data demo-cover', output: 'cover\ndemo-data\ndemo-cover', note: '危险操作：先移除仍引用卷的 cover，再永久删除卷及全部数据；不要对生产卷执行。' },
       ],
       checkpoints: ['空卷覆盖后原 index.html 不可见', '写路径确实在挂载点内', '删除 writer 后 named volume 数据仍在', '普通 docker rm 保留 anonymous volume', '生产有独立备份与清理策略'],
@@ -244,7 +244,7 @@ export const systemModules: KnowledgeModule[] = [
         { name: 'Host gateway', role: '容器访问宿主机时可解析到宿主 bridge 网关的地址，仍需宿主机服务监听与防火墙放行。' },
       ],
       principles: [
-        '数据路径与控制路径分离：CNM/IPAM 等负责配置，netfilter 与路由负责转发。',
+        '数据路径与控制路径分离：网络驱动与地址管理（IPAM）负责配置，netfilter 与路由负责转发。',
         '地址属于 namespace：同一 IP 可在不同 netns 独立使用；lo 也按 namespace 隔离。',
         '发布端口是多层映射：宿主机端口 → 容器 IP:端口 → 应用监听，映射不会启动服务。',
         '双向 NAT 依赖 conntrack：出站 SNAT 隐藏容器源地址，入站 DNAT 改写目标；同一连接的响应按跟踪记录反向转换。',
@@ -269,7 +269,7 @@ export const systemModules: KnowledgeModule[] = [
       intent: '让宿主机 8080 请求经 DNAT、docker0 与 veth 到达容器 80。',
       environment: '默认 rootful bridge 网络；具体规则可能由 iptables、nftables 或用户态代理参与。',
       steps: [
-        { title: '创建 netns、lo 与 veth pair', description: '容器 netns 初始只有自己的回环设备 lo；127.0.0.1 只到达该容器。runtime 再创建一对 veth，把一端放入容器 netns。', terms: [{ name: 'veth', definition: '成对虚拟以太网接口，进入一端的数据帧会从另一端出现。' }, { name: 'Loopback', definition: '网络命名空间内部的回环路径，不跨容器或宿主机共享。' }], state: '容器有回环与接口，尚未连接外部。' },
+        { title: '创建 netns、lo 与 veth pair', description: 'dockerd 在启动容器时准备网络命名空间（netns）与网络端点：容器 netns 初始只有自己的回环设备 lo，127.0.0.1 只到达该容器；Docker 网络组件再创建一对 veth，把一端放进容器 netns，另一端留在宿主机待接入网桥。', terms: [{ name: 'veth', definition: '成对虚拟以太网接口，进入一端的数据帧会从另一端出现。' }, { name: 'Loopback', definition: '网络命名空间内部的回环路径，不跨容器或宿主机共享。' }], state: '容器有回环与接口，尚未连接外部。' },
         { title: '接入 bridge 并分配地址', description: '宿主端 veth 接入 docker0，IPAM 为容器分配子网地址，并写入默认路由；用户定义网络同时配置嵌入式 DNS。', terms: [{ name: 'IPAM', definition: 'IP Address Management，负责子网与地址分配。' }], state: '容器可与同 bridge 成员通信并可访问外网。' },
         { title: '在容器内解析服务名', description: '用户定义 bridge 网络中的 DNS 查询发往 127.0.0.11，由 Docker 的解析组件返回服务名对应的容器 IP；它不是宿主机上的 localhost。', terms: [{ name: '127.0.0.11', definition: 'Docker 用户定义网络中嵌入式 DNS 的容器内地址。' }], state: 'web 可解析为 172.18.0.2（示意）。' },
         { title: '配置双向 NAT 与连接跟踪', description: '宿主机 8080 的入站请求由 DNAT 改写为容器 IP:80；容器出站流量通常由 SNAT/masquerade 改写为宿主机地址。conntrack 记录五元组，让响应按原连接反向转换。', terms: [{ name: 'DNAT', definition: '目的地址转换，把访问宿主机端口的流量改送到容器。' }, { name: 'SNAT', definition: '源地址转换，让外部网络把响应发回宿主机，再由 conntrack 转给容器。' }], state: '入站与出站路径都可建立。' },
@@ -353,7 +353,7 @@ export const systemModules: KnowledgeModule[] = [
         { name: 'no-new-privileges', role: '禁止进程通过 setuid、文件 capability 等途径获得新权限。' },
         { name: 'LSM', role: 'SELinux、AppArmor 等按对象标签或配置执行强制访问控制。' },
         { name: 'User namespace', role: '把容器 UID/GID 映射到宿主机非特权身份。' },
-        { name: 'Rootless', role: '以非特权用户运行 daemon 与 runtimes 的模式。' },
+        { name: 'Rootless', role: '以宿主机非特权用户运行 Docker 守护进程 dockerd 与容器运行时的模式；容器 root 被映射到普通宿主机 UID。' },
       ],
       principles: [
         '纵深防御：没有任何单层能覆盖逃逸、资源耗尽与供应链风险。',
@@ -367,7 +367,7 @@ export const systemModules: KnowledgeModule[] = [
       history: [
         { when: 'Linux 2.2 起', what: 'capability 机制逐步成熟', why: '替代“root 全有或全无”的粗粒度授权。' },
         { when: '2005—2015', what: 'seccomp、SELinux、AppArmor 等发展', why: '从权限与对象访问之外再限制系统调用行为。' },
-        { when: '2016—2019', what: 'user namespace 与 rootless 容器逐步可用', why: '让容器 daemon 不必以宿主机 root 运行。' },
+        { when: '2016—2019', what: 'user namespace 与 rootless 容器逐步可用', why: '让 Docker 守护进程不必以宿主机 root 运行。' },
         { when: '2019 后', what: '默认 seccomp、capability 裁剪与镜像签名普及', why: '安全从可选加固变为默认基线。' },
       ],
     },
@@ -379,15 +379,15 @@ export const systemModules: KnowledgeModule[] = [
       { name: '只读与不可变根', sentence: '减少运行中篡改与持久化后门。' },
     ],
     path: {
-      intent: '以非 root 用户、只读根、无新增 capability 的方式运行 Web 服务。',
+      intent: '以非 root 用户、只读根、并只保留绑定端口所需 capability 的方式运行 Web 服务。',
       environment: '支持 seccomp 的 rootful Docker；进一步可切换 rootless。',
       steps: [
         { title: '镜像声明非 root 用户', description: 'USER 让进程初始 UID/GID 不是 0；但 UID 本身不代表能力集合，非 root 进程仍可能获得 capability。', terms: [{ name: 'USER', definition: '镜像配置中的默认运行身份，可被启动参数覆盖。' }], state: '进程不以容器 root 启动。' },
         { title: '裁剪 capability 集合', description: '--cap-drop=ALL 移除默认能力，再按需 --cap-add=NET_BIND_SERVICE。effective/permitted 控制当前能力，bounding 限制通过 exec 再获得的能力，ambient/inheritable 影响跨 exec 保留。', terms: [{ name: 'Capability set', definition: '进程或线程分别维护 effective、permitted、inheritable、bounding、ambient 能力集合。' }], state: '只有绑定低端口所需能力。' },
-        { title: '应用 seccomp 与 no-new-privileges', description: 'seccomp 按系统调用号与参数匹配策略；动作包括 allow、errno（返回错误）、kill/trap 等。no-new-privileges 同时禁止 setuid 或文件 capability 带来新权限。', terms: [{ name: 'Seccomp action', definition: '匹配系统调用后的处理方式，例如允许、返回 EPERM、记录或终止进程。' }, { name: 'NoNewPrivs', definition: '进程标志，阻止执行 setuid 程序或文件 capability 时提升权限。' }], state: '系统调用与提权路径受到约束。' },
+        { title: '应用 seccomp 与 no-new-privileges', description: 'seccomp 按系统调用号与参数匹配策略；动作包括 allow、errno（返回错误）、kill/trap 等。rootful Docker 即使不写 --security-opt，也会默认附加内置 seccomp profile；显式配置用于替换或调整它。no-new-privileges 同时禁止 setuid 或文件 capability 带来新权限。', terms: [{ name: 'Seccomp action', definition: '匹配系统调用后的处理方式，例如允许、返回 EPERM、记录或终止进程。' }, { name: 'NoNewPrivs', definition: '进程标志，阻止执行 setuid 程序或文件 capability 时提升权限。' }], state: '系统调用与提权路径受到约束。' },
         { title: '应用 LSM 对象策略', description: 'SELinux 通过类型标签、AppArmor 通过 profile 限制进程对文件、网络与能力的访问；UID 或 capability 允许也不保证 LSM 放行。', terms: [{ name: 'LSM', definition: 'Linux 安全模块，在内核对象访问路径上执行独立于传统 DAC 的策略。' }], state: '对象访问再经过一层强制策略。' },
-        { title: '限制挂载与资源', description: '不挂载 Docker socket，只读根文件系统，设置 CPU/内存/PID 上限；网络暴露面也按服务最小化。', terms: [{ name: 'Docker socket', definition: '访问 Docker daemon 的 API 入口；挂载进容器通常等于授予容器控制宿主机容器的能力。' }], state: '形成多层约束，仍需审计与更新。' },
-        { title: 'rootless 映射宿主机身份', description: 'rootless daemon 本身以宿主非特权用户运行，并利用 subordinate UID/GID 建立 user namespace；例如 subordinate 区间为 100000—165535 时，容器 UID 10001 可映射到宿主 110001（示意），不是宿主 UID 0。', terms: [{ name: 'UID mapping', definition: 'user namespace 中容器 UID 到宿主机 UID 的区间映射，可在 /proc/self/uid_map 查看。' }], state: '容器权限被限制在映射后的宿主身份范围内。' },
+        { title: '限制挂载与资源', description: '不挂载 Docker socket，只读根文件系统，设置 CPU/内存/PID 上限；网络暴露面也按服务最小化。', terms: [{ name: 'Docker socket', definition: '访问 Docker 守护进程 dockerd 的 API 入口；挂载进容器通常等于授予容器控制宿主机容器的能力。' }], state: '形成多层约束，仍需审计与更新。' },
+        { title: 'rootless 映射宿主机身份', description: 'rootless 模式下 dockerd 本身以宿主非特权用户运行，并利用 subordinate UID/GID 建立 user namespace；例如 subordinate 区间为 100000—165535 时，容器 UID 10001 可映射到宿主 110001（示意），不是宿主 UID 0。', terms: [{ name: 'UID mapping', definition: 'user namespace 中容器 UID 到宿主机 UID 的区间映射，可在 /proc/self/uid_map 查看。' }], state: '容器权限被限制在映射后的宿主身份范围内。' },
       ],
       stateTable: {
         columns: ['阶段', '身份', 'Capability', 'Seccomp / LSM', '挂载 / 资源'],
@@ -399,7 +399,7 @@ export const systemModules: KnowledgeModule[] = [
           ['no-new-privileges', '非 root', '不能经 exec 提权', '默认 seccomp', '不变'],
           ['只读根 + LSM', '非 root', '按需添加', 'seccomp + SELinux/AppArmor', 'rootfs 只读，对象策略生效'],
           ['资源限制', '非 root', '不变', '不变', 'cgroup 上限生效'],
-          ['rootless', '宿主机 subordinate UID 映射', '受 user ns 约束', '可继续启用', 'daemon 信任根降低'],
+          ['rootless', '宿主机 subordinate UID 映射', '受 user ns 约束', '可继续启用', 'dockerd 信任根降低'],
         ],
       },
       summary: '容器安全不是“加一个参数”，而是身份、系统能力、系统调用、对象访问、挂载与资源的组合策略。',
@@ -407,12 +407,12 @@ export const systemModules: KnowledgeModule[] = [
     costs: [
       { choice: '更多隔离层', cost: '安全增强带来兼容性、调试与运维成本。', misread: '“cap-drop=ALL 后任何应用都能原样运行。”' },
       { choice: 'Seccomp 严格过滤', cost: '缩小系统调用面，但新版本或动态加载程序可能调用未放行调用。', misread: '“默认 seccomp 通过就代表应用没有危险行为。”' },
-      { choice: 'Rootless', cost: '降低 daemon 权限，但 UID 映射、networking、存储与部分设备能力有差异。', misread: '“Rootless 只是把 USER 改成非 root。”' },
+      { choice: 'Rootless', cost: '降低 Docker 守护进程权限，但 UID 映射、网络、存储与部分设备能力有差异。', misread: '“Rootless 只是把 USER 改成非 root。”' },
       { choice: '镜像签名', cost: '提升来源可信度，但仍需扫描、补丁与最小权限。', misread: '“签名镜像就没有漏洞。”' },
     ],
     example: {
       title: '为一个只读、非 root Web 容器建立安全基线',
-      intent: '组合多种边界，并从进程状态与 Engine 配置两侧核对是否真正生效。',
+      intent: '组合多种边界，并从进程状态与 dockerd 保存的配置两侧核对是否真正生效。',
       diagram: {
         kind: 'layers',
         title: '一次访问要连续穿过多层安全约束',
@@ -422,16 +422,16 @@ export const systemModules: KnowledgeModule[] = [
           { title: '② Seccomp + NoNewPrivs', detail: '系统调用按 profile 允许、返回错误或终止；禁止通过 setuid/文件 capability 获得新权限。', tag: '如何调用内核', tone: 'orange' },
           { title: '③ LSM 对象策略', detail: 'SELinux/AppArmor 再检查文件、网络与进程对象，即使 UID 和能力允许也可拒绝。', tag: '能访问谁', tone: 'orange' },
           { title: '④ 挂载与 cgroup', detail: '只读根、少量 tmpfs、内存与 PID 上限缩小破坏面；不挂载 Docker socket。', tag: '影响范围', tone: 'green' },
-          { title: '⑤ Rootless 信任根', detail: 'user namespace 把容器 UID 映射到宿主 subordinate UID，daemon 无需宿主 root。', tag: '宿主身份', tone: 'muted' },
+          { title: '⑤ Rootless 信任根', detail: 'user namespace 把容器 UID 映射到宿主 subordinate UID，dockerd 无需宿主 root。', tag: '宿主身份', tone: 'muted' },
         ],
         footnote: '检查 /proc/self/status 的 Cap*、NoNewPrivs、Seccomp 与 uid_map，比只看 docker run 参数更接近运行时事实。',
       },
       commands: [
         { title: '以非 root、只读根和裁剪权限启动', command: 'docker run -d --name secure-web \\\n  --user 10001:10001 \\\n  --cap-drop=ALL --cap-add=NET_BIND_SERVICE \\\n  --security-opt=no-new-privileges:true \\\n  --read-only \\\n  --tmpfs /tmp:rw,noexec,nosuid,size=16m \\\n  --tmpfs /var/cache/nginx:rw,noexec,nosuid,size=16m \\\n  --tmpfs /var/run:rw,noexec,nosuid,size=16m \\\n  --memory=128m --pids-limit=64 \\\n  -p 8080:80 nginx:1.27', output: '6e8a0c2d4f6b8a1c3e5d7f9b0a2c4e6d8f1b3a5c7e9d0f2b4a6c8e1d3f5b7a9a', note: '容器 ID 为示意；tmpfs 用于 nginx 临时目录，不同镜像需按实际写入路径调整。' },
-        { title: '核对 Engine 保存的安全配置', command: 'docker inspect --format \'User={{.Config.User}} ReadonlyRootfs={{.HostConfig.ReadonlyRootfs}} CapDrop={{json .HostConfig.CapDrop}} CapAdd={{json .HostConfig.CapAdd}} SecurityOpt={{json .HostConfig.SecurityOpt}} Memory={{.HostConfig.Memory}} PidsLimit={{.HostConfig.PidsLimit}}\' secure-web', output: 'User=10001:10001 ReadonlyRootfs=true CapDrop=["ALL"] CapAdd=["NET_BIND_SERVICE"] SecurityOpt=["no-new-privileges:true"] Memory=134217728 PidsLimit=64', note: 'Memory 的字节数 134217728 等于 128MiB；这证明配置存在，仍需检查运行时状态。' },
-        { title: '验证非 root 与只读根', command: 'docker exec secure-web sh -c \'id; touch /tmp/ok && echo "/tmp/ok 创建成功"; touch /root-should-fail\'', output: 'uid=10001 gid=10001 groups=10001\n/tmp/ok 创建成功\n/bin/sh: 1: cannot create /root-should-fail: Read-only file system', note: 'tmpfs 可写而根文件系统只读；错误文本可能因 shell 与 locale 略有差异。' },
+        { title: '核对 dockerd 保存的安全配置', command: 'docker inspect --format \'User={{.Config.User}} ReadonlyRootfs={{.HostConfig.ReadonlyRootfs}} CapDrop={{json .HostConfig.CapDrop}} CapAdd={{json .HostConfig.CapAdd}} SecurityOpt={{json .HostConfig.SecurityOpt}} Memory={{.HostConfig.Memory}} PidsLimit={{.HostConfig.PidsLimit}}\' secure-web', output: 'User=10001:10001 ReadonlyRootfs=true CapDrop=["ALL"] CapAdd=["NET_BIND_SERVICE"] SecurityOpt=["no-new-privileges:true"] Memory=134217728 PidsLimit=64', note: 'Memory 的字节数 134217728 等于 128MiB；这证明配置存在，仍需检查运行时状态。' },
+        { title: '验证非 root 与只读根', command: 'docker exec secure-web sh -c \'id; touch /tmp/ok && echo "/tmp/ok 创建成功"; touch /root-should-fail\'', output: 'uid=10001 gid=10001 groups=10001\n/tmp/ok 创建成功\n/bin/sh: 1: cannot create /root-should-fail: Read-only file system', note: 'tmpfs 可写而根文件系统只读；非 root 用户也可能先因目录权限得到 Permission denied，或由只读挂载返回 Read-only file system，错误文本因 shell、内核与路径权限略有差异，核心是根文件系统不可写。' },
         { title: '读取进程能力集合与 seccomp 状态', command: 'docker exec secure-web sh -c \'grep -E "^(Cap|NoNewPrivs|Seccomp)" /proc/self/status\'', output: 'CapInh:\t0000000000000000\nCapPrm:\t0000000000000400\nCapEff:\t0000000000000400\nCapBnd:\t0000000000000400\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t2\nSeccomp_filters:\t1', note: '0x400 对应 CAP_NET_BIND_SERVICE；Seccomp=2 表示过滤模式，1 条 filter 为 Docker 默认 profile 的常见结果。' },
-        { title: '查看 daemon 默认安全选项', command: 'docker info --format \'{{json .SecurityOptions}}\'', output: '["name=seccomp,profile=builtin","name=capabilities","name=no-new-privileges"]', note: '输出为 rootful Docker 的常见示意；rootless 或不同发行版可能附加 rootless、userns、selinux 等选项。' },
+        { title: '查看 Docker 守护进程的默认安全选项', command: 'docker info --format \'{{json .SecurityOptions}}\'', output: '["name=seccomp,profile=builtin","name=capabilities","name=no-new-privileges"]', note: '输出为 rootful Docker 的常见示意；rootless 或不同发行版可能附加 rootless、userns、selinux 等选项。' },
       ],
       checkpoints: ['容器进程 UID 非 0 且 uid_map 符合 rootful/rootless 预期', 'CapDrop、CapAdd 与 /proc Cap* 一致', 'NoNewPrivs=1 且 Seccomp=2', '根目录写入被拒绝而必要 tmpfs 可写', 'cgroup 限制存在且没有挂载 Docker socket'],
       safety: '禁止把 Docker socket 挂入不可信容器；不要用 --privileged 或额外 cap 绕过本示例的边界。',
@@ -461,7 +461,7 @@ export const systemModules: KnowledgeModule[] = [
         { name: 'Logs', role: '应用标准输出/标准错误的时间序列文本。' },
         { name: 'Metrics', role: '可聚合的数值测量，如 CPU、内存、请求延迟。' },
         { name: 'Events', role: '离散状态变化，如 create、OOM、die、unhealthy。' },
-        { name: 'Health check', role: '由 Engine 按策略执行的主动探活。' },
+        { name: 'Health check', role: '由 dockerd 按 Dockerfile HEALTHCHECK 或运行策略执行的主动探活；在编排平台也可由 kubelet 执行。' },
         { name: 'Trace', role: '跨服务记录一次请求的调用路径与耗时。' },
       ],
       principles: [
@@ -490,7 +490,7 @@ export const systemModules: KnowledgeModule[] = [
       steps: [
         { title: '确认对象与重启次数', description: '用 docker inspect 获取 State.Status、ExitCode、OOMKilled、Error 与 RestartCount；先确保证据属于同一个容器对象和同一轮运行。', terms: [{ name: 'RestartCount', definition: '重启策略导致该容器对象重新启动的次数。' }], state: '知道容器当前处于什么状态。' },
         { title: '读取退出证据', description: '退出码 137 通常与 SIGKILL 相关，但仍需结合 OOMKilled、Error 与 events 判断原因；人工 kill、节点故障与 OOM 都可能产生 137。', terms: [{ name: 'ExitCode 137', definition: '128 + 9 的常见 shell 表示，通常表示收到 SIGKILL；不是 OOM 的唯一证明。' }], state: '形成可验证假设。' },
-        { title: '用 events 对齐生命周期', description: 'docker events 提供 create/start/die/oom/destroy 等离散事件与时间戳，回答“Engine 何时观察到状态变化”。', terms: [{ name: 'Event', definition: '离散的控制面或运行时状态变化，适合对齐时间线，不包含完整业务上下文。' }], state: '知道状态变化发生在何时。' },
+        { title: '用 events 对齐生命周期', description: 'docker events 提供 create/start/die/oom/destroy 等离散事件与时间戳，回答“dockerd 何时观察到状态变化”。', terms: [{ name: 'Event', definition: '离散的控制面或运行时状态变化，适合对齐时间线，不包含完整业务上下文。' }], state: '知道状态变化发生在何时。' },
         { title: '关联 cgroup 与内核动作', description: 'memory.events 的 oom_kill、cpu.stat 的 throttled_usec 与事件相互印证；容器退出后 cgroup 可能已释放，此时应保留历史 metrics 或事件。', terms: [{ name: 'Correlation', definition: '用时间、对象 ID 与事件类型把不同证据关联到同一故障。' }], state: '区分应用退出、资源限制与宿主机干预。' },
         { title: '用 logs 看应用视角', description: 'stdout/stderr 记录应用在退出前看到什么；结构化日志应带 request ID，但日志缺失不能证明应用没有执行。', terms: [{ name: 'Logs', definition: '应用输出的时间序列文本，是单次运行的应用视角证据。' }], state: '获得应用侧上下文。' },
         { title: '用 metrics 与 traces 扩展范围', description: 'metrics 通过 CPU、内存、延迟与错误率判断影响范围和趋势；trace 用 span 还原一次请求跨服务的路径与耗时。两者都需控制采样与基数。', terms: [{ name: 'Request ID', definition: '贯穿一次请求与相关日志的关联标识，可写入 trace 属性。' }], state: '定位到业务路径与影响面，而不是只看到“容器挂了”。' },
@@ -563,6 +563,7 @@ export const systemModules: KnowledgeModule[] = [
     },
     design: {
       abstractions: [
+        { name: 'Compose CLI', role: 'docker compose 插件进程：解析 compose.yaml、合并 override，并通过 Docker Engine API 创建网络、卷与容器；它不是常驻守护进程。' },
         { name: 'Service', role: '一类可复用容器配置与期望副本。' },
         { name: 'Project', role: 'Compose 应用的作用域与资源命名边界。' },
         { name: 'Network', role: '服务之间通信的逻辑网络。' },
@@ -575,7 +576,7 @@ export const systemModules: KnowledgeModule[] = [
         'started≠healthy≠ready：容器进程运行、健康检查通过、业务能处理真实请求是三个不同状态。',
         'depends_on 短格式只等待依赖启动，不等待就绪；长格式 service_healthy 等待 HEALTHCHECK，但仍不保证迁移完成或业务可写。',
         '应用必须重试：数据库启动窗口、连接拒绝与暂时不可用都需要连接池重试、超时与退避。',
-        '单机边界清晰：Compose 主要协调一台 daemon 上的资源。',
+        '单机边界清晰：Compose 主要协调一台 dockerd 上的资源，不负责跨主机调度。',
       ],
       history: [
         { when: '2014', what: 'Fig 项目出现', why: '用 YAML 描述多容器应用。' },
@@ -594,8 +595,8 @@ export const systemModules: KnowledgeModule[] = [
       intent: '启动 Web 与数据库，让 Web 能通过服务名定位数据库，并区分编排健康与业务就绪。',
       environment: '单机 Docker Engine + Compose v2。',
       steps: [
-        { title: '解析项目与服务图', description: 'Compose 读取 YAML，合并 override，创建 project、network、volume 与 service 配置；config 只验证模型，不启动服务。', terms: [{ name: 'Project name', definition: 'Compose 资源的默认命名前缀，用于隔离不同应用。' }], state: '形成期望对象图。' },
-        { title: '创建网络、卷与依赖服务', description: '先创建共享基础设施，再按 depends_on 创建容器。短格式只等 started；长格式 service_healthy 等健康检查，但都不等待数据库迁移或业务就绪。', terms: [{ name: 'depends_on', definition: '控制服务启动顺序或附加健康条件；不是应用级 readiness 协议。' }], state: '对象被创建，服务可能尚未 ready。' },
+        { title: 'Compose CLI 解析 YAML 并计算期望对象', description: 'docker compose up 是 Compose CLI 客户端发起的操作：它读取 compose.yaml、合并 override 与变量，计算 project、network、volume 与 service 配置；docker compose config 只展示解析结果，不启动服务。Compose CLI 不是守护进程，实际创建对象由它调用 Docker Engine API 完成。', terms: [{ name: 'Compose CLI', definition: 'docker compose 插件进程：解析 YAML 与合并配置，并向 Docker Engine API 发请求；它与 dockerd 是两个不同角色。' }, { name: 'Project name', definition: 'Compose 资源的默认命名前缀，用于隔离不同应用。' }], state: '形成期望对象图。' },
+        { title: 'Compose CLI 调用 Docker Engine API 创建资源', description: 'Compose CLI 通过 Docker Engine API 请求 dockerd：先调用 POST /networks/create 与 POST /volumes/create 创建项目网络和卷，再调用 POST /containers/create 与 POST /containers/{id}/start 创建并启动容器。短格式 depends_on 只等 started；长格式 service_healthy 等健康检查，但都不等待数据库迁移或业务就绪。', terms: [{ name: 'Docker Engine API', definition: 'dockerd 提供的 HTTP/JSON 接口；Compose CLI 与 docker CLI 都通过它管理网络、卷和容器对象。' }, { name: 'depends_on', definition: '控制服务启动顺序或附加健康条件；不是应用级 readiness 协议。' }], state: '对象被创建，服务可能尚未 ready。' },
         { title: '服务名解析到容器地址', description: '用户定义网络中的嵌入式 DNS 把 db 解析到容器 IP；DNS 成功不代表数据库接受连接。', terms: [{ name: 'Embedded DNS', definition: 'Docker 用户定义网络内置的名称解析机制。' }], state: 'Web 可寻址数据库，但仍需认证与就绪。' },
         { title: '应用重试并等待 readiness', description: '应用用连接池重试、超时与退避处理启动窗口；HEALTHCHECK 只执行指定命令，pg_isready 通过也不代表迁移已完成。', terms: [{ name: 'Readiness', definition: '服务是否已经能处理真实业务，而不是仅进程存在或健康命令成功。' }], state: '应用进入可用状态。' },
         { title: '停止并保留数据', description: 'down 删除项目容器与网络，named volume 默认保留；只有显式 down -v 才删除声明的卷。', terms: [{ name: 'Volume lifecycle', definition: 'Compose 卷默认跨 down/up 保留，-v 才会请求删除。' }], state: '停止后数据按卷策略保留。' },
@@ -656,7 +657,7 @@ export const systemModules: KnowledgeModule[] = [
     id: 'orchestration-boundary',
     title: '从 Compose 到 Swarm 与 Kubernetes',
     english: 'ORCHESTRATION / RECONCILE / SCHEDULE',
-    summary: '当系统跨机器、需要持续纠偏与弹性调度时，控制面从“在一台 daemon 上创建对象”升级为“维护跨集群的期望状态”。',
+    summary: '当系统跨机器、需要持续纠偏与弹性调度时，控制面从“在一台 dockerd 上创建对象”升级为“维护跨集群的期望状态”。',
     icon: 'network',
     group: '控制平面',
     dependencies: ['docker-engine', 'compose', 'network', 'storage', 'security', 'cgroup-v2'],
@@ -675,6 +676,7 @@ export const systemModules: KnowledgeModule[] = [
         { name: 'Scheduler', role: '根据资源、亲和、污点与约束选择节点。' },
         { name: 'Controller', role: '维护某类对象的实际状态，通常由 informer/watch 触发 reconcile。' },
         { name: 'Pod', role: 'Kubernetes 中共享网络与部分生命周期的最小调度单元。' },
+        { name: 'Service', role: '给一组 Ready Pod 提供稳定的虚拟 IP、DNS 名称与负载均衡入口，并通过 EndpointSlice 维护就绪端点。' },
       ],
       principles: [
         '控制循环优于一次性脚本：观察→比较→修正→重新排队，故障发生后系统会再次尝试达到目标。',
@@ -687,8 +689,8 @@ export const systemModules: KnowledgeModule[] = [
       history: [
         { when: '2015', what: 'Docker Swarm 随 Docker 1.12 提供原生集群模式', why: '把多机编排带入 Docker 使用方式。' },
         { when: '2014—2015', what: 'Kubernetes 开源并进入 CNCF', why: '以声明式 API 与控制器管理容器集群。' },
-        { when: '2020 宣布 · 2022 移除', what: 'Kubernetes 弃用并移除 dockershim，统一通过 CRI', why: '把容器运行时从编排 API 中解耦。' },
-        { when: '今天', what: 'containerd、CRI-O 等成为常见运行时', why: 'Kubernetes 通过 CRI 调用符合规范的运行时。' },
+        { when: '2020 宣布 · 2022 移除', what: 'Kubernetes 弃用并移除 dockershim，统一通过 CRI（容器运行时接口）调用运行时', why: '把容器运行时从编排 API 中解耦。' },
+        { when: '今天', what: 'containerd、CRI-O 等成为常见运行时', why: 'kubelet 通过 CRI 接口调用符合规范的运行时，不再直接依赖 Docker 守护进程。' },
       ],
     },
     capabilities: [
@@ -702,10 +704,10 @@ export const systemModules: KnowledgeModule[] = [
       intent: '声明 3 个 Web 副本，观察调度、服务发现、故障替换与滚动更新。',
       environment: '概念路径以 Kubernetes 为例；Swarm 的实现术语不同，但同样体现声明与纠偏。',
       steps: [
-        { title: '提交期望状态', description: 'API server 接收 Deployment、Service 等对象，校验并持久化到 etcd；informer/watch 把变化交给对应控制器。', terms: [{ name: 'API server', definition: '集群控制面的声明式 API 入口与校验边界。' }], state: '期望状态已记录。' },
+        { title: 'kubectl 提交期望状态', description: 'kubectl 把 Deployment、Service 等清单转换成对 API server 的 HTTPS 请求（例如 POST /apis/apps/v1/namespaces/lab-reconcile/deployments）；API server 校验对象并持久化到 etcd，控制器通过 watch 收到变化后重新比较期望与实际状态。', terms: [{ name: 'kubectl', definition: 'Kubernetes 命令行客户端：把命令与 YAML 转成对 API server 的 HTTP 请求，不直接调度 Pod 或启动容器。' }, { name: 'API server', definition: '集群控制面的统一 HTTP API 入口与校验边界；kubectl、控制器与 kubelet 都通过它读写对象。' }, { name: 'etcd', definition: '保存集群对象状态的键值存储；API server 是主要访问入口，控制器不直接写 etcd。' }, { name: 'watch', definition: '客户端或控制器通过 API server 订阅对象变化的长连接；收到事件后触发 reconcile。' }], state: '期望状态已记录。' },
         { title: 'Deployment→ReplicaSet→Pod', description: 'Deployment controller 比较 Deployment 与 ReplicaSet，创建或调整模板版本；ReplicaSet controller 再比较 Pod 数量并创建缺失 Pod。用户命令不直接启动三个容器。', terms: [{ name: 'ReplicaSet', definition: '维护一组相同 Pod 模板副本数量的控制器，由 Deployment 拥有。' }], state: '出现待调度 Pod。' },
-        { title: 'Scheduler 选择节点', description: '调度器根据资源请求、节点状态、亲和、污点与约束选择节点并写入 Pod.spec.nodeName；kubelet 随后通过 CRI 创建容器。', terms: [{ name: 'Request', definition: '调度与容量计算使用的资源需求，不等于 cgroup 硬上限。' }], state: 'Pod 被绑定到节点并开始创建。' },
-        { title: 'Service 关联就绪端点', description: 'EndpointSlice 把 Service 关联到通过 readiness 检查的 Pod；Running 但未 Ready 的 Pod 不会接收 Service 流量。', terms: [{ name: 'EndpointSlice', definition: '记录 Service 后端端点地址、端口与就绪状态的 API 对象。' }], state: '流量只发给就绪副本。' },
+        { title: 'Scheduler 选择节点', description: '调度器根据资源请求、节点状态、亲和、污点与约束选择节点并写入 Pod.spec.nodeName；每台节点上的 kubelet 随后通过 CRI 调用 containerd 等运行时创建容器。', terms: [{ name: 'Request', definition: '调度与容量计算使用的资源需求，不等于 cgroup 硬上限。' }, { name: 'kubelet', definition: '运行在每个节点上的代理，通过 API server 接收绑定到本节点的 Pod，调用容器运行时并执行探针。' }, { name: 'CRI', definition: 'Container Runtime Interface：kubelet 与容器运行时（如 containerd）之间的标准接口，不负责调度。' }], state: 'Pod 被绑定到节点并开始创建。' },
+        { title: 'Service 关联就绪端点', description: 'EndpointSlice 把 Service 关联到通过 readiness 检查的 Pod；Running 但未 Ready 的 Pod 不会接收 Service 流量。', terms: [{ name: 'EndpointSlice', definition: '记录 Service 后端端点地址、端口与就绪状态的 API 对象。' }, { name: 'Readiness', definition: '就绪探针通过才把 Pod 放入 Service 端点；Running 只表示容器进程存在，不等于可接收流量。' }], state: '流量只发给就绪副本。' },
         { title: 'Reconcile 回路持续纠偏', description: '控制器反复观察实际状态→与 spec 比较→创建、删除或更新对象→重新排队。删除 Pod 或节点故障后，回路再次发现副本缺口并创建替代 Pod。', terms: [{ name: 'Reconcile', definition: '幂等地比较期望与实际并修正差异的重复控制过程。' }], state: '系统持续趋向 3 个就绪副本。' },
         { title: '滚动更新切换 ReplicaSet', description: 'Deployment 为新模板创建新 ReplicaSet，逐步扩容新版本、缩容旧版本；Service 端点随 Pod Ready 状态变化。', terms: [{ name: 'OwnerReference', definition: '对象间的所有权引用，使父控制器能管理和级联清理子对象。' }], state: '版本在受控节奏下收敛。' },
       ],

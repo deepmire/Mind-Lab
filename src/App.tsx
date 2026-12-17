@@ -21,6 +21,7 @@ import { RedisOverview } from './RedisOverview'
 import { SectionHeading } from './SectionHeading'
 import { Sidebar, type SectionLink } from './Sidebar'
 import { SiteOverview } from './SiteOverview'
+import { DockerPrimer } from './TopicPrimer'
 
 /**
  * 七个章节的全站固定顺序。
@@ -340,6 +341,8 @@ export default function App() {
           </div>
           <div className="hero-watermark" aria-hidden="true"><DockerMark size={230} /></div>
         </section>
+
+        <div className="overview-primer"><DockerPrimer /></div>
 
         <section id="philosophy" data-section="1" className="learning-section">
           <SectionHeading number={1} title="理念" lead="先把问题摆正，再谈容器。" />
